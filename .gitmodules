@@ -1,0 +1,3 @@
+[submodule "LpGBT-FPGA"]
+	path = LpGBT-FPGA
+	url = https://gitlab.cern.ch/gbt-fpga/lpgbt-fpga.git
