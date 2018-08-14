@@ -57,7 +57,7 @@ entity lpgbtFpga_top is
         
         -- MGT
         clk_mgtSerialClk_i               : in  std_logic;                       --! Transceiver serial clock
-        rxPMAInitVal_i                   : in  integer range 0 to 256;          --! Start-up time emulation (random value set by the TCL script)
+        rxPMAInitVal_i                   : in  std_logic_vector(7 downto 0); --integer range 0 to 256;          --! Start-up time emulation (random value set by the TCL script)
         
         -- Test feature
         downlink_forceHeaderErr_i        : in  std_logic;                       --! Force wrong header (downlink)
@@ -178,7 +178,7 @@ architecture behavioral of lpgbtFpga_top is
             ctr_clkSlip_i                    : in  std_logic;
 
             -- Config
-            rxPMAInitVal_i                   : in  integer range 0 to 256 -- Shall be random value set by a TCL script to make the startup time random
+            rxPMAInitVal_i                   : in  std_logic_vector(7 downto 0) --in  integer range 0 to 256 -- Shall be random value set by a TCL script to make the startup time random
        );
     END COMPONENT;
     
@@ -311,7 +311,7 @@ begin                 --========####   Architecture Body   ####========--
     uplinkClkEn_o   <= sta_headerFlag_s;
     
     -- LpGBT FPGA    
-    LpGBT_FPGA_dataPath_inst: LpGBT_FPGA_Downlink_datapath
+   LpGBT_FPGA_dataPath_inst: LpGBT_FPGA_Downlink_datapath
         port map (
             -- Clocks
             donwlinkClk_i                    => donwlinkClk_i,              -- User clock is used for the encoding part (user is the master)
