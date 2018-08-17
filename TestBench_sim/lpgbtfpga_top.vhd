@@ -575,10 +575,10 @@ begin                 --========####   Architecture Body   ####========--
                                                downlinkFrame_from_datapath_s(i);
         end generate;
         
-        downlinkFrame_from_errInj_s(57)  <= '0' when downlink_forceHeaderErr_i = '1' else downlinkFrame_from_datapath_s(57);
-        downlinkFrame_from_errInj_s(59)  <= '0' when downlink_forceHeaderErr_i = '1' else downlinkFrame_from_datapath_s(59);
-        downlinkFrame_from_errInj_s(61)  <= '0' when downlink_forceHeaderErr_i = '1' else downlinkFrame_from_datapath_s(61);
-        downlinkFrame_from_errInj_s(63)  <= '0' when downlink_forceHeaderErr_i = '1' else downlinkFrame_from_datapath_s(63);
+        downlinkFrame_from_errInj_s(57)  <= not(downlinkFrame_from_datapath_s(57)) when downlink_forceHeaderErr_i = '1' or downlinkErrorMaskInject_synch_s(57) = '1'  else downlinkFrame_from_datapath_s(57);
+        downlinkFrame_from_errInj_s(59)  <= not(downlinkFrame_from_datapath_s(59)) when downlink_forceHeaderErr_i = '1' or downlinkErrorMaskInject_synch_s(59) = '1'  else downlinkFrame_from_datapath_s(59);
+        downlinkFrame_from_errInj_s(61)  <= not(downlinkFrame_from_datapath_s(61)) when downlink_forceHeaderErr_i = '1' or downlinkErrorMaskInject_synch_s(61) = '1'  else downlinkFrame_from_datapath_s(61);
+        downlinkFrame_from_errInj_s(63)  <= not(downlinkFrame_from_datapath_s(63)) when downlink_forceHeaderErr_i = '1' or downlinkErrorMaskInject_synch_s(63) = '1'  else downlinkFrame_from_datapath_s(63);
         
         downlinkFrame_from_errInj_s(58)  <= not(downlinkFrame_from_datapath_s(58)) when downlinkErrorMaskInject_synch_s(58) = '1' else
                                                downlinkFrame_from_datapath_s(58);
