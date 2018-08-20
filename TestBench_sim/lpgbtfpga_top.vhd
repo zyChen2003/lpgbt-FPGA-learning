@@ -8,6 +8,7 @@
 --! Include the IEEE VHDL standard library
 library ieee;
 use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
 
 --! Include the LpGBT-FPGA specific package
 use work.lpgbtfpga_package.all;
@@ -60,6 +61,9 @@ entity lpgbtFpga_top is
         rxPMAInitVal_i                   : in  std_logic_vector(7 downto 0); --integer range 0 to 256;          --! Start-up time emulation (random value set by the TCL script)
         
         -- Test feature
+		downlink_skipCycle				 : in  std_logic_vector(1 downto 0);	--! skipCycle in the downlink frame. makes the lpGBT lose lock and forces a new relock; this is clk'ed with txclk
+																							--! MSB is direction, LSB is enable
+																							
         downlink_forceHeaderErr_i        : in  std_logic;                       --! Force wrong header (downlink)
         downlinkErrorMaskInject_i        : in  std_logic_vector(63 downto 0);   --! Force bit flip (downlink - serial)
         uplink_forceHeaderErr_i          : in  std_logic;                       --! Force wrong header (uplink)
@@ -285,8 +289,11 @@ architecture behavioral of lpgbtFpga_top is
         signal downlinkErrorMaskInject_synch_s       : std_logic_vector(63 downto 0);
         signal uplinkErrorMaskInject_synch_s         : std_logic_vector(255 downto 0);
         signal downlinkFrame_from_errInj_s           : std_logic_vector(63 downto 0);
+        signal downlinkFrame_from_errInj_2_s           : std_logic_vector(63 downto 0);        
         signal uplinkFrame_from_errInj_s             : std_logic_vector(255 downto 0);
         signal upLinkWord_from_errInj_s                : std_logic_vector(31 downto 0);
+        
+        signal skipCycleCounter 					: integer range 0 to 62;
         
 begin                 --========####   Architecture Body   ####========--
 
@@ -351,7 +358,7 @@ begin                 --========####   Architecture Body   ####========--
             rst_gearbox_i                 => rst_txgearbox_s,
 
             -- Data
-            dat_inFrame_i                 => downlinkFrame_from_errInj_s,
+            dat_inFrame_i                 => downlinkFrame_from_errInj_2_s, --downlinkFrame_from_errInj_s,
             dat_outFrame_o                => downLinkFrame_to_mgt_s,
             
             -- Status
@@ -588,6 +595,27 @@ begin                 --========####   Architecture Body   ####========--
                                                downlinkFrame_from_datapath_s(62);
                                                
         --downlinkFrameDiffChecker_s  <= downlinkFrame_from_datapath_s xor downlinkFrame_from_errInj_s;
+        
+        
+        -- downlink skipcycle
+        downlinkSkipCycle_proc : process(donwlinkClk_i, downlinkRst_i)
+        	begin        	
+            if downlinkRst_i = '1' then
+                skipCycleCounter <= 0;
+                
+            elsif rising_edge(donwlinkClk_i) then
+                if downlink_skipCycle(0) = '1' then
+                    if downlink_skipCycle(1) = '1' then skipCycleCounter <= skipCycleCounter + 1;   end if;
+                    if downlink_skipCycle(1) = '0' then skipCycleCounter <= skipCycleCounter - 1;   end if;                    
+                end if;
+            end if;         
+        end process;
+        
+        
+		downlinkFrame_from_errInj_2_s <= downlinkFrame_from_errInj_s(63 downto 0) 									when skipCycleCounter = 0 else
+										 downlinkFrame_from_errInj_s(62 downto 0) & downlinkFrame_from_errInj_s(63) when skipCycleCounter = 1 else		
+										 downlinkFrame_from_errInj_s(0) & downlinkFrame_from_errInj_s(63 downto 1) 	when skipCycleCounter = 62 else
+										 downlinkFrame_from_errInj_s(62-skipCycleCounter downto 0) & downlinkFrame_from_errInj_s(63 downto 63-skipCycleCounter);										 
         
         -- Uplink error injector 
         uplinkErrInj_gen: for i in 0 to 255 generate        
