@@ -60,12 +60,13 @@ module upLinkScrambler(
   reg clkGate10GFEC5;
   reg clkGate5GFEC12;
   reg clkGate5GFEC5;
-
+  
   wire clk10GFEC12=clk&clkGate10GFEC12;
   wire clk10GFEC5 =clk&clkGate10GFEC5;
   wire clk5GFEC12 =clk&clkGate5GFEC12;
   wire clk5GFEC5  =clk&clkGate5GFEC5;
 
+        
   always @(fecMode or txDataRate)
     begin
       clkGate10GFEC12=1'b0;

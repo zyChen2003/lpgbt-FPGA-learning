@@ -18,8 +18,11 @@ end top_tb;
 architecture behabioral of top_tb is
 
     -- Components declaration
-    COMPONENT lpgbtFpga_top 
-       PORT (
+    COMPONENT lpgbtFpga_top
+        GENERIC (
+            c_enableErrInj                   : std_logic := '0'                     --! Serial error injector enable ('1': ON / '0': OFF) - Used to test the encoding robustness
+        );
+        PORT (
             -- Clocks
             donwlinkClk_i                    : in  std_logic;                       --! Downlink datapath clock (either 320 or 40MHz)
             downlinkClkEn_i                  : in  std_logic;                       --! Clock enable (1 over 8 when encoding runs @ 320Mhz, '1' @ 40MHz)
@@ -34,9 +37,7 @@ architecture behabioral of top_tb is
             downlinkUserData_i               : in  std_logic_vector(31 downto 0);   --! Downlink data (user)
             downlinkEcData_i                 : in  std_logic_vector(1 downto 0);    --! Downlink EC field
             downlinkIcData_i                 : in  std_logic_vector(1 downto 0);    --! Downlink IC field
-            
-            downlinkSerial_o                 : out std_logic;                       --! Tx serial lane
-            
+                    
             downLinkBypassInterleaver_i      : in  std_logic;                       --! Bypass downlink interleaver (test purpose only)
             downLinkBypassFECEncoder_i       : in  std_logic;                       --! Bypass downlink FEC (test purpose only)
             downLinkBypassScrambler_i        : in  std_logic;                       --! Bypass downlink scrambler (test purpose only)
@@ -47,9 +48,7 @@ architecture behabioral of top_tb is
             uplinkUserData_o                 : out std_logic_vector(229 downto 0);  --! Uplink data (user)
             uplinkEcData_o                   : out std_logic_vector(1 downto 0);    --! Uplink EC field
             uplinkIcData_o                   : out std_logic_vector(1 downto 0);    --! Uplink IC field
-            
-            uplinkSerial_i                   : in  std_logic;                       --! Rx serial lane
-            
+                    
             uplinkSelectDataRate_i           : in  std_logic;                       --! Uplink datarate selection (dynamic mode only - '0': 5.12Gbps / '1': 10.24Gbps)
             uplinkSelectFEC_i                : in  std_logic;                       --! Uplink FEC selection (dynamic mode only - '0': FEC5 / '1': FEC12)
             uplinkBypassInterleaver_i        : in  std_logic;                       --! Bypass uplink interleaver (test purpose only)
@@ -60,31 +59,34 @@ architecture behabioral of top_tb is
             
             -- MGT
             clk_mgtSerialClk_i               : in  std_logic;                       --! Transceiver serial clock
-            rxPMAInitVal_i                   : in  integer range 0 to 256;          --! Start-up time emulation (random value set by the TCL script)
             
+            clk_mgtTxClk_o                   : out std_logic;
+            clk_mgtRxClk_o                   : out std_logic;
+
+            downlinkSerial_o                 : out std_logic;                       --! Tx serial lane
+            uplinkSerial_i                   : in  std_logic;                       --! Rx serial lane
+            
+            rxPMAInitVal_i                   : in  integer range 0 to 256;          --! Start-up time emulation (random value set by the TCL script)
+
             -- Test feature
             downlink_forceHeaderErr_i        : in  std_logic;                       --! Force wrong header (downlink)
             downlinkErrorMaskInject_i        : in  std_logic_vector(63 downto 0);   --! Force bit flip (downlink - serial)
-            uplink_forceHeaderErr_i          : in  std_logic;
+            uplink_forceHeaderErr_i          : in  std_logic;                       --! Force wrong header (uplink)
             uplinkErrorMaskInject_i          : in  std_logic_vector(255 downto 0)   --! Force bit flip (uplink - serial)
-       ); 
+            
+        ); 
     END COMPONENT;
     
     COMPONENT lpgbtemul_top
         port(    
-            -- Clock
-            clk_serial_i                     : in  std_logic;
-            clk_40MHz_i                      : in  std_logic;
-            
+            -- Resets
             rst_downlink_i                   : in  std_logic;
             rst_uplink_i                     : in  std_logic;
             
             -- DownLink
             downlinkClk_o                    : out std_logic;
             downlinkClkEn_o                  : out std_logic;
-            
-            dat_downLinkSerial_i             : in  std_logic;
-            
+                    
             downLinkDataGroup0               : out std_logic_vector(15 downto 0);
             downLinkDataGroup1               : out std_logic_vector(15 downto 0);
             downLinkDataEc                   : out std_logic_vector(1 downto 0);
@@ -96,13 +98,12 @@ architecture behabioral of top_tb is
             
             enableFECErrCounter              : in  std_logic;
             fecCorrectionCount               : out std_logic_vector(15 downto 0);
-            
+
             downlinkRdy_o                    : out std_logic;
             
-            -- uplink data
-            dat_upLinkSerial_o               : out std_logic;
-            
+            -- uplink data        
             uplinkClk_o                      : out std_logic;
+            uplinkClkEn_i                    : in  std_logic;
             
             upLinkData0                      : in  std_logic_vector(31 downto 0);
             upLinkData1                      : in  std_logic_vector(31 downto 0);
@@ -115,7 +116,15 @@ architecture behabioral of top_tb is
             upLinkDataEC                     : in  std_logic_vector(1 downto 0);
 
             uplinkRdy_o                      : out std_logic;
+            
+            -- MGT
+            clk_serial_i                     : in  std_logic;
+            
+            dat_downLinkSerial_i             : in  std_logic;
+            dat_upLinkSerial_o               : out std_logic;
 
+            mgt_rdy_o                        : out std_logic;
+            
             -- Uplink controll signals
             upLinkScramblerBypass            : in  std_logic;
             upLinkScramblerReset             : in  std_logic;
@@ -165,6 +174,7 @@ architecture behabioral of top_tb is
             
             uplinkSelectDataRate_i           : in  std_logic;      -- '0': 5.12Gbps / '1': 10.24Gbps
             uplinkSelectFEC_i                : in  std_logic;      -- '0': FEC5 / '1': FEC12
+            upLinkDataSel_i                  : in  std_logic;
             
             upLinkData0                      : out std_logic_vector(31 downto 0);
             upLinkData1                      : out std_logic_vector(31 downto 0);
@@ -192,6 +202,9 @@ architecture behabioral of top_tb is
             
             downlinkData_o                   : out std_logic_vector(31 downto 0);
             downlinkData_i                   : in  std_logic_vector(31 downto 0);
+            
+            downlink_txFlag_o                : out std_logic;
+            downlink_rxFlag_o                : out std_logic;
             
             downlink_error_o                 : out std_logic
        );   
@@ -223,6 +236,9 @@ architecture behabioral of top_tb is
         signal lpgbtfpga_uplinkEcData_s           : std_logic_vector(1 downto 0);
         signal lpgbtfpga_uplinkIcData_s           : std_logic_vector(1 downto 0);
         
+        signal lpgbtfpga_mgttxclk_s               : std_logic;
+        signal lpgbtfgpa_txclken_s                : std_logic;
+        
         signal lpgbtfpga_uplinkclk_s              : std_logic;
         signal lpgbtfpga_uplinkclken_s            : std_logic;
         
@@ -236,6 +252,7 @@ architecture behabioral of top_tb is
         signal lpgbtemul_uplinkrdy_s              : std_logic;
         signal lpgbtemul_downlinkrst_s            : std_logic;
         signal lpgbtemul_downlinkrdy_s            : std_logic;
+        signal lpgbtemul_mgtRdy_s                 : std_logic;
         
         signal lpgbtemul_downlinkUserData_s       : std_logic_vector(31 downto 0);
         signal lpgbtemul_downlinkUserData_g0_s    : std_logic_vector(15 downto 0);
@@ -246,6 +263,7 @@ architecture behabioral of top_tb is
         signal lpgbtemul_downlinkclk_s            : std_logic;
         signal lpgbtemul_downlinkclken_s          : std_logic;
         signal lpgbtemul_uplinkclk_s              : std_logic;
+        signal lpgbtemul_uplinkClkEn_s            : std_logic;
         
         signal lpgbtemul_uplinkUserData_s         : std_logic_vector(229 downto 0);
         signal lpgbtemul_uplinkUserData_g0_s      : std_logic_vector(31 downto 0);
@@ -275,6 +293,53 @@ begin                 --========####   Architecture Body   ####========--
     lpgbtemul_uplinkrst_s    <= '0' after 50ns;
     lpgbtfpga_uplinkrst_s    <= not(lpgbtemul_uplinkrdy_s);
     
+    -- Clock enable generators
+    txClkEn_proc: process(lpgbtfpga_downlinkrst_s, lpgbtfpga_mgttxclk_s)
+        variable cnter : integer range 0 to 8;
+    begin
+        if lpgbtfpga_downlinkrst_s = '1' then
+            cnter := 0;
+            lpgbtfgpa_txclken_s   <= '0';
+        
+        elsif rising_edge(lpgbtfpga_mgttxclk_s) then
+            cnter := cnter + 1;
+            
+            if cnter = 8 then
+                cnter := 0;                              
+            end if;
+                        
+            lpgbtfgpa_txclken_s   <= '0';
+            if cnter = 0 then
+                lpgbtfgpa_txclken_s   <= '1';  
+            end if;
+        
+        end if;
+        
+    end process;
+    
+    uplink_txClkEn_proc: process(lpgbtemul_mgtRdy_s, lpgbtemul_uplinkclk_s)
+        variable cnter : integer range 0 to 8;
+    begin
+        if lpgbtemul_mgtRdy_s = '0' then
+            cnter := 0;
+            lpgbtemul_uplinkClkEn_s   <= '0';
+        
+        elsif rising_edge(lpgbtemul_uplinkclk_s) then
+            cnter := cnter + 1;
+            
+            if cnter = 8 then
+                cnter := 0;                              
+            end if;
+                        
+            lpgbtemul_uplinkClkEn_s   <= '0';
+            if cnter = 0 then
+                lpgbtemul_uplinkClkEn_s   <= '1';  
+            end if;
+        
+        end if;
+        
+    end process;
+    
     -- Data stimulis
     lpgbtfpga_downlinkEcData_s     <= (others => '1');
     lpgbtfpga_downlinkIcData_s     <= (others => '1');
@@ -285,12 +350,13 @@ begin                 --========####   Architecture Body   ####========--
             uplink_rxrdy_i                   => lpgbtfpga_uplinkrdy_s,
 
             uplink_txclock_i                 => lpgbtemul_uplinkclk_s,
-            uplink_txen_i                    => '1',
+            uplink_txen_i                    => lpgbtemul_uplinkClkEn_s,
             uplink_rxclock_i                 => lpgbtfpga_uplinkclk_s,
             uplink_rxen_i                    => lpgbtfpga_uplinkclken_s,
 
             uplinkSelectDataRate_i           => uplinkSelectDataRate_s,
             uplinkSelectFEC_i                => uplinkSelectFEC_s,
+            upLinkDataSel_i                  => '1',
 
             upLinkData0                      => lpgbtemul_uplinkUserData_g0_s,
             upLinkData1                      => lpgbtemul_uplinkUserData_g1_s,
@@ -310,17 +376,20 @@ begin                 --========####   Architecture Body   ####========--
             downlink_txrdy_i                 => lpgbtfpga_downlinkrdy_s,
             downlink_rxrdy_i                 => lpgbtemul_downlinkrdy_s,
             
-            downlink_txclock_i               => clk_40MHz_s,
-            downlink_txen_i                  => '1',
+            downlink_txclock_i               => lpgbtfpga_mgttxclk_s,
+            downlink_txen_i                  => lpgbtfgpa_txclken_s,
             downlink_rxclock_i               => lpgbtemul_downlinkclk_s,
             downlink_rxen_i                  => lpgbtemul_downlinkclken_s,
             
             downlinkData_o                   => lpgbtfpga_downlinkUserData_s,
             downlinkData_i                   => lpgbtemul_downlinkUserData_s,
             
+            downlink_txFlag_o                => open,
+            downlink_rxFlag_o                => open,
+            
             downlink_error_o                 => downlink_error_s
        );   
-       
+        
     lpgbtemul_uplinkIcData_s       <= (others => '1');
     lpgbtemul_uplinkEcData_s       <= (others => '1');
             
@@ -337,10 +406,13 @@ begin                 --========####   Architecture Body   ####========--
        
     -- LpGBT FPGA
     lpgbtFpga_top_inst: lpgbtFpga_top 
-       port map (
+        generic map(
+            c_enableErrInj                   => '1'
+        )
+        port map (
             -- Clocks
-            donwlinkClk_i                    => clk_40MHz_s,
-            downlinkClkEn_i                  => '1',
+            donwlinkClk_i                    => lpgbtfpga_mgttxclk_s,
+            downlinkClkEn_i                  => lpgbtfgpa_txclken_s,
 
             uplinkClk_o                      => lpgbtfpga_uplinkclk_s,
             uplinkClkEn_o                    => lpgbtfpga_uplinkclken_s,
@@ -380,6 +452,9 @@ begin                 --========####   Architecture Body   ####========--
             clk_mgtSerialClk_i               => clk_mgtSerial_s,
             rxPMAInitVal_i                   => rxPMAInitVal_s,
             
+            clk_mgtTxClk_o                   => lpgbtfpga_mgttxclk_s,
+            clk_mgtRxClk_o                   => open,
+            
             -- Test feature
             downlink_forceHeaderErr_i        => downlink_forceHeaderErr_s,
             downlinkErrorMaskInject_i        => downlinkErrorMaskInject_s,
@@ -409,18 +484,13 @@ begin                 --========####   Architecture Body   ####========--
     -- LpGBT Model
     lpgbtemul_top_inst: lpgbtemul_top
         port map(    
-            -- Clock
-            clk_serial_i                     => clk_mgtSerial_s,
-            clk_40MHz_i                      => clk_40MHz_s,
-
+            -- Reset
             rst_downlink_i                   => lpgbtemul_downlinkrst_s,
             rst_uplink_i                     => lpgbtemul_uplinkrst_s,
 
             -- DownLink
             downlinkClk_o                    => lpgbtemul_downlinkclk_s,
-            downlinkClkEn_o                  => lpgbtemul_downlinkclken_s,
-            
-            dat_downLinkSerial_i             => downlinkSerial_s,
+            downlinkClkEn_o                  => lpgbtemul_downlinkclken_s,            
             
             downLinkDataGroup0               => lpgbtemul_downlinkUserData_g0_s,
             downLinkDataGroup1               => lpgbtemul_downlinkUserData_g1_s,
@@ -438,8 +508,7 @@ begin                 --========####   Architecture Body   ####========--
             
             -- uplink data
             uplinkClk_o                      => lpgbtemul_uplinkclk_s,
-            
-            dat_upLinkSerial_o               => uplinkSerial_s,
+            uplinkClkEn_i                    => lpgbtemul_uplinkClkEn_s,
             
             upLinkData0                      => lpgbtemul_uplinkUserData_g0_s,
             upLinkData1                      => lpgbtemul_uplinkUserData_g1_s,
@@ -452,8 +521,16 @@ begin                 --========####   Architecture Body   ####========--
             upLinkDataEC                     => lpgbtemul_uplinkEcData_s,
 
             uplinkRdy_o                      => lpgbtemul_uplinkrdy_s,
+
+            -- MGT
+            clk_serial_i                     => clk_mgtSerial_s,
             
-            -- Uplink controll signals
+            dat_downLinkSerial_i             => downlinkSerial_s,
+            dat_upLinkSerial_o               => uplinkSerial_s,
+            
+            mgt_rdy_o                        => lpgbtemul_mgtRdy_s,
+            
+            -- Uplink control signals
             upLinkScramblerBypass            => '0',
             upLinkScramblerReset             => '0',
             upLinkFecBypass                  => '0',

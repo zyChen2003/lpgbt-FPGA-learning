@@ -7,6 +7,10 @@ use ieee.numeric_std.all;
 --#######################################   Entity   ##############################################--
 --=================================================================================================--
 entity downlinkstimulis_top is
+   generic (
+        flag_pattern_c                   : std_logic_vector(7 downto 0) := x"ff";
+        init_data_c                      : std_logic_vector(31 downto 0) := x"e459b8a4"
+   );
    port (
         downlink_txrdy_i                 : in  std_logic;
         downlink_rxrdy_i                 : in  std_logic;
@@ -18,6 +22,9 @@ entity downlinkstimulis_top is
         
         downlinkData_o                   : out std_logic_vector(31 downto 0);
         downlinkData_i                   : in  std_logic_vector(31 downto 0);
+        
+        downlink_txFlag_o                : out std_logic;
+        downlink_rxFlag_o                : out std_logic;
         
         downlink_error_o                 : out std_logic
    );   
@@ -46,10 +53,10 @@ begin                 --========####   Architecture Body   ####========--
     begin
     
         if downlink_txrdy_i = '0' then
-            cnter_g0   := x"74";
-            cnter_g1   := x"20";
-            cnter_g2   := x"a6";
-            cnter_g3   := x"18";
+            cnter_g0   := unsigned(init_data_c(7 downto 0)); --x"74";
+            cnter_g1   := unsigned(init_data_c(15 downto 8)); --x"20";
+            cnter_g2   := unsigned(init_data_c(23 downto 16)); --x"a6";
+            cnter_g3   := unsigned(init_data_c(31 downto 24)); --x"18";
             
             downlinkData_o     <= x"00000000";
             
@@ -57,6 +64,13 @@ begin                 --========####   Architecture Body   ####========--
         
             if downlink_txen_i = '1' then
             
+                -- Flag generator
+                downlink_txFlag_o <= '0';
+                if std_logic_vector(cnter_g0) = flag_pattern_c then
+                    downlink_txFlag_o <= '1';
+                end if;
+                
+                -- Data generator
                 downlinkData_o  <= std_logic_vector(cnter_g3) & std_logic_vector(cnter_g2) & std_logic_vector(cnter_g1) & std_logic_vector(cnter_g0);
                 
                 if cnter_g0 = x"FF" then
@@ -102,6 +116,11 @@ begin                 --========####   Architecture Body   ####========--
         
             if downlink_rxen_i = '1' then
             
+                downlink_rxFlag_o <= '0';
+                if downLinkData_i(7 downto 0) = flag_pattern_c then
+                    downlink_rxFlag_o <= '1';
+                end if;
+                
                 check_prev_cnter_g0_s  <= unsigned(downLinkData_i(7 downto 0));
                 check_prev_cnter_g1_s  <= unsigned(downLinkData_i(15 downto 8));
                 check_prev_cnter_g2_s  <= unsigned(downLinkData_i(23 downto 16));

@@ -27,7 +27,8 @@
 
 module LpGBT_Model_dataPath (
     // Clocks inputs:
-    input         clk40M,
+    input         downClki,
+    input         upClki,
     input         upLinkDataPathEnable,
     input         downLinkDataPathEnable,
 
@@ -85,8 +86,8 @@ module LpGBT_Model_dataPath (
 // tmrg do_not_triplicate downLinkFrame
 // -------------------------------------------------------------------------- //
 
-  wire upLinkClk = clk40M & upLinkDataPathEnable;
-  wire downLinkClk = clk40M & downLinkDataPathEnable;
+  wire upLinkClk = upClki & upLinkDataPathEnable;
+  wire downLinkClk = downClki & downLinkDataPathEnable;
 
   wire [31:0] downLinkData;
   assign downLinkDataGroup1=downLinkData[31:16];
