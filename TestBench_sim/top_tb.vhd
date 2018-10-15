@@ -66,7 +66,7 @@ architecture behabioral of top_tb is
             downlinkSerial_o                 : out std_logic;                       --! Tx serial lane
             uplinkSerial_i                   : in  std_logic;                       --! Rx serial lane
             
-            rxPMAInitVal_i                   : in  integer range 0 to 256;          --! Start-up time emulation (random value set by the TCL script)
+            rxPMAInitVal_i                   : in  std_logic_vector(7 downto 0); --in  integer range 0 to 256;          --! Start-up time emulation (random value set by the TCL script)
 
             -- Test feature
             downlink_forceHeaderErr_i        : in  std_logic;                       --! Force wrong header (downlink)
