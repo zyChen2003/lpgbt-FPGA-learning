@@ -134,6 +134,8 @@ proc reset_waves {} {
 	add wave -label "Downlink IC"     	        sim:/top_tb/lpgbtfpga_downlinkIcData_s
     
 	add wave -noupdate -divider -height 20 "LpGBT-Emul. Downlink"
+	add wave -label "Clock"  	                sim:/top_tb/lpgbtemul_downlinkclk_s
+	add wave -label "Clock En."                 sim:/top_tb/lpgbtemul_downlinkclken_s
 	add wave -label "Downlink user"  	        sim:/top_tb/lpgbtemul_downlinkUserData_s
 	add wave -label "Downlink EC"  	            sim:/top_tb/lpgbtemul_downlinkEcData_s
 	add wave -label "Downlink IC"     	        sim:/top_tb/lpgbtemul_downlinkIcData_s
@@ -176,7 +178,7 @@ proc downlink_run {{duration 1us} {errorMask 0x0000000000000000}} {
 	run $duration    
 }
 
-proc downlink_waitForLock {{timeout 20}} {
+proc downlink_waitForLock {{timeout 100}} {
 
     for {set i 0} {$i < $timeout} {incr i} {
         run 1us
@@ -232,7 +234,7 @@ proc uplink_run {{duration 1us} {errorMask 0}} {
 	run $duration    
 }
 
-proc uplink_waitForLock {{timeout 30}} {
+proc uplink_waitForLock {{timeout 100}} {
 
     for {set i 0} {$i < $timeout} {incr i} {
         run 1us
@@ -267,11 +269,11 @@ proc uplink_getErrorStatus {} {
 }
 
 proc uplink_setHeaderError {} {
-    force -freeze sim:/top_tb/downlink_forceHeaderErr_s 1 0
+    force -freeze sim:/top_tb/uplink_forceHeaderErr_s 1 0
     run 1us
 }
 
 proc uplink_clrHeaderError {} {
-    force -freeze sim:/top_tb/downlink_forceHeaderErr_s 0 0
+    force -freeze sim:/top_tb/uplink_forceHeaderErr_s 0 0
     run 1us
 }

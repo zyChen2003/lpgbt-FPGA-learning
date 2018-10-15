@@ -15,7 +15,7 @@ use work.lpgbtfpga_package.all;
 
 entity lpgbtFpga_top is 
    GENERIC (
-        c_enableErrInj                   : std_logic := '1'                     --! Serial error injector enable ('1': ON / '0': OFF) - Used to test the encoding robustness
+        c_enableErrInj                   : std_logic := '0'                     --! Serial error injector enable ('1': ON / '0': OFF) - Used to test the encoding robustness
    );
    PORT (
         -- Clocks
@@ -32,9 +32,7 @@ entity lpgbtFpga_top is
         downlinkUserData_i               : in  std_logic_vector(31 downto 0);   --! Downlink data (user)
         downlinkEcData_i                 : in  std_logic_vector(1 downto 0);    --! Downlink EC field
         downlinkIcData_i                 : in  std_logic_vector(1 downto 0);    --! Downlink IC field
-        
-        downlinkSerial_o                 : out std_logic;                       --! Tx serial lane
-        
+                
         downLinkBypassInterleaver_i      : in  std_logic;                       --! Bypass downlink interleaver (test purpose only)
         downLinkBypassFECEncoder_i       : in  std_logic;                       --! Bypass downlink FEC (test purpose only)
         downLinkBypassScrambler_i        : in  std_logic;                       --! Bypass downlink scrambler (test purpose only)
@@ -45,9 +43,7 @@ entity lpgbtFpga_top is
         uplinkUserData_o                 : out std_logic_vector(229 downto 0);  --! Uplink data (user)
         uplinkEcData_o                   : out std_logic_vector(1 downto 0);    --! Uplink EC field
         uplinkIcData_o                   : out std_logic_vector(1 downto 0);    --! Uplink IC field
-        
-        uplinkSerial_i                   : in  std_logic;                       --! Rx serial lane
-        
+                
         uplinkSelectDataRate_i           : in  std_logic;                       --! Uplink datarate selection (dynamic mode only - '0': 5.12Gbps / '1': 10.24Gbps)
         uplinkSelectFEC_i                : in  std_logic;                       --! Uplink FEC selection (dynamic mode only - '0': FEC5 / '1': FEC12)
         uplinkBypassInterleaver_i        : in  std_logic;                       --! Bypass uplink interleaver (test purpose only)
@@ -59,7 +55,15 @@ entity lpgbtFpga_top is
         -- MGT
         clk_mgtSerialClk_i               : in  std_logic;                       --! Transceiver serial clock
         rxPMAInitVal_i                   : in  std_logic_vector(7 downto 0); --integer range 0 to 256;          --! Start-up time emulation (random value set by the TCL script)
+
         
+        clk_mgtTxClk_o                   : out std_logic;
+        clk_mgtRxClk_o                   : out std_logic;
+
+        downlinkSerial_o                 : out std_logic;                       --! Tx serial lane
+        uplinkSerial_i                   : in  std_logic;                       --! Rx serial lane
+        
+
         -- Test feature
 		downlink_skipCycle				 : in  std_logic_vector(1 downto 0);	--! skipCycle in the downlink frame. makes the lpGBT lose lock and forces a new relock; this is clk'ed with txclk
 																							--! MSB is direction, LSB is enable
@@ -133,7 +137,8 @@ architecture behavioral of lpgbtFpga_top is
        PORT (                                
             -- Clock and reset               
             uplinkClk_i                      : in  std_logic;
-            uplinkClkEn_i                    : in  std_logic;
+            uplinkClkInEn_i                  : in  std_logic;
+            uplinkClkOutEn_o                 : out std_logic;
             uplinkRst_i                      : in  std_logic;
 
             -- Input                         
@@ -225,12 +230,14 @@ architecture behavioral of lpgbtFpga_top is
         generic (
             c_clockRatio                  : integer;
             c_inputWidth                  : integer;
-            c_outputWidth                 : integer
+            c_outputWidth                 : integer;
+            c_counterInitValue            : integer
         );
         port (
             -- Clock and reset
             clk_inClk_i                   : in  std_logic;
             clk_clkEn_i                   : in  std_logic;
+            clk_dataFlag_o                : out std_logic;
             
             rst_gearbox_i                 : in  std_logic;
 
@@ -251,7 +258,7 @@ architecture behavioral of lpgbtFpga_top is
         signal sta_mgtTxRdy_s                        : std_logic;
         signal sta_mgtRxRdy_s                        : std_logic;        
         signal upLinkFrame_from_mgt_s                : std_logic_vector(31 downto 0);
-        
+                
         -- Pattern search:
         signal rst_patternsearch_s                   : std_logic;
         signal dat_upLinkWord_toPattSrch_10g24_s     : std_logic_vector(1 downto 0);
@@ -276,22 +283,34 @@ architecture behavioral of lpgbtFpga_top is
         signal downLinkFrame_to_mgt_s                : std_logic_vector(31 downto 0);
         
         -- Rx gearbox:
-        signal rst_rxgearbox_s                       : std_logic;
+        signal rst_rxgearbox_10g24_s                 : std_logic;
+        signal rst_rxgearbox_5g12_s                  : std_logic;
         signal sta_rxGbRdy_s                         : std_logic;
         signal uplinkFrame_from_rxgb_s               : std_logic_vector(255 downto 0);
         signal uplinkFrame_from_5g12_rxgb_s          : std_logic_vector(255 downto 0);
         signal uplinkFrame_from_10g24_rxgb_s         : std_logic_vector(255 downto 0);
+        signal sta_rxGbRdy_10g24_s                   : std_logic;
+        signal sta_rxGbRdy_5g12_s                    : std_logic;
+        
+        signal clk_dataFlag_rxgearbox_10g24_s        : std_logic;
+        signal clk_dataFlag_rxgearbox_5g12_s         : std_logic;
+        signal clk_dataFlag_rxgearbox_s              : std_logic;
         
         -- Uplink datapath:
         signal rst_uplinkdatapath_s                  : std_logic;
-        
+        signal uplinkUserData_s                      : std_logic_vector(229 downto 0);
+        signal uplinkEcData_s                        : std_logic_vector(1 downto 0);
+        signal uplinkIcData_s                        : std_logic_vector(1 downto 0);
+        signal uplinkClkEn_s                         : std_logic;
+        signal uplinkReady_s                         : std_logic;
+
         -- Error injector:
         signal downlinkErrorMaskInject_synch_s       : std_logic_vector(63 downto 0);
         signal uplinkErrorMaskInject_synch_s         : std_logic_vector(255 downto 0);
         signal downlinkFrame_from_errInj_s           : std_logic_vector(63 downto 0);
         signal downlinkFrame_from_errInj_2_s           : std_logic_vector(63 downto 0);        
         signal uplinkFrame_from_errInj_s             : std_logic_vector(255 downto 0);
-        signal upLinkWord_from_errInj_s                : std_logic_vector(31 downto 0);
+        signal upLinkWord_from_errInj_s              : std_logic_vector(31 downto 0);
         
         signal skipCycleCounter 					: integer range 0 to 62;
         
@@ -310,12 +329,16 @@ begin                 --========####   Architecture Body   ####========--
     --      Step 3: Rx gearbox reseted until the header is locked (sta_headeLocked_s)
     --      Step 4: Rx uplink datapath until the Rx gearbox is ready (sta_rxGbRdy_s)
     rst_patternsearch_s   <= not(sta_mgtRxRdy_s);
-    rst_rxgearbox_s       <= not(sta_headeLocked_s);
+    rst_rxgearbox_10g24_s <= not(sta_headeLocked_10g24_s);
+    rst_rxgearbox_5g12_s  <= not(sta_headeLocked_5g12_s);
     rst_uplinkdatapath_s  <= not(sta_rxGbRdy_s);
     
     -- Uplink clock connection  
     uplinkClk_o     <= clk_mgtRxUsrclk_s;
-    uplinkClkEn_o   <= sta_headerFlag_s;
+    uplinkClkEn_o   <= uplinkClkEn_s;
+    
+    clk_mgtTxClk_o  <= clk_mgtTxUsrclk_s;
+    clk_mgtRxClk_o  <= clk_mgtRxUsrclk_s;
     
     -- LpGBT FPGA    
    LpGBT_FPGA_dataPath_inst: LpGBT_FPGA_Downlink_datapath
@@ -369,47 +392,55 @@ begin                 --========####   Architecture Body   ####========--
         generic map (
             c_clockRatio                  => 8,
             c_inputWidth                  => 32,
-            c_outputWidth                 => 256
+            c_outputWidth                 => 256,
+            c_counterInitValue            => 3
         )
         port map (
             -- Clock and reset
             clk_inClk_i                   => clk_mgtRxUsrclk_s,
-            clk_clkEn_i                   => sta_headerFlag_s,
+            clk_clkEn_i                   => sta_headerFlag_10g24_s,
+            clk_dataFlag_o                => clk_dataFlag_rxgearbox_10g24_s,
             
-            rst_gearbox_i                 => rst_rxgearbox_s,
+            rst_gearbox_i                 => rst_rxgearbox_10g24_s,
 
             -- Data
             dat_inFrame_i                 => upLinkFrame_from_mgt_s,
             dat_outFrame_o                => uplinkFrame_from_10g24_rxgb_s,
             
             -- Status
-            sta_gbRdy_o                   => sta_rxGbRdy_s
+            sta_gbRdy_o                   => sta_rxGbRdy_10g24_s
         );
-    
+        
     rxGearbox_5g12_inst: rxGearbox
         generic map (
             c_clockRatio                  => 8,
             c_inputWidth                  => 32,
-            c_outputWidth                 => 128
+            c_outputWidth                 => 128,
+            c_counterInitValue            => 3
         )
         port map (
             -- Clock and reset
             clk_inClk_i                   => clk_mgtRxUsrclk_s,
-            clk_clkEn_i                   => sta_headerFlag_s,
+            clk_clkEn_i                   => sta_headerFlag_5g12_s,
+            clk_dataFlag_o                => clk_dataFlag_rxgearbox_5g12_s,
             
-            rst_gearbox_i                 => rst_rxgearbox_s,
+            rst_gearbox_i                 => rst_rxgearbox_5g12_s,
 
             -- Data
             dat_inFrame_i                 => upLinkFrame_from_mgt_s,
             dat_outFrame_o                => uplinkFrame_from_5g12_rxgb_s,
             
             -- Status
-            sta_gbRdy_o                   => sta_rxGbRdy_s
+            sta_gbRdy_o                   => sta_rxGbRdy_5g12_s
         );
+    
+    clk_dataFlag_rxgearbox_s   <= clk_dataFlag_rxgearbox_10g24_s when uplinkSelectDataRate_i = '1' else clk_dataFlag_rxgearbox_5g12_s;
+    sta_rxGbRdy_s              <= sta_rxGbRdy_10g24_s when uplinkSelectDataRate_i = '1' else sta_rxGbRdy_5g12_s;
     
     uplinkFrame_from_rxgb_s    <= uplinkFrame_from_10g24_rxgb_s when uplinkSelectDataRate_i = '1' else
                                   uplinkFrame_from_5g12_rxgb_s;
-
+                    
+    
     -- Uplink decoder
     LpGBT_FPGA_Uplink_datapath_inst: LpGBT_FPGA_Uplink_datapath
        generic map(
@@ -419,17 +450,18 @@ begin                 --========####   Architecture Body   ####========--
        port map (
             -- Clock and reset
             uplinkClk_i                     => clk_mgtRxUsrclk_s,
-            uplinkClkEn_i                   => sta_headerFlag_s,
-            
+            uplinkClkInEn_i                 => clk_dataFlag_rxgearbox_s,
+            uplinkClkOutEn_o                => uplinkClkEn_s,
+                        
             uplinkRst_i                     => rst_uplinkdatapath_s,
 
             -- Input
             uplinkFrame_i                   => uplinkFrame_from_errInj_s,
 
             -- Data
-            uplinkUserData_o                => uplinkUserData_o,
-            uplinkEcData_o                  => uplinkEcData_o,
-            uplinkIcData_o                  => uplinkIcData_o,
+            uplinkUserData_o                => uplinkUserData_s,
+            uplinkEcData_o                  => uplinkEcData_s,
+            uplinkIcData_o                  => uplinkIcData_s,
 
             -- Control
             uplinkSelectDataRate_i          => uplinkSelectDataRate_i,
@@ -438,9 +470,13 @@ begin                 --========####   Architecture Body   ####========--
             uplinkBypassFECEncoder_i        => uplinkBypassFECEncoder_i,
             uplinkBypassScrambler_i         => uplinkBypassScrambler_i,
             
-            uplinkReady_o                   => uplinkReady_o
+            uplinkReady_o                   => uplinkReady_s
        );
     
+    uplinkReady_o     <= uplinkReady_s;   
+    uplinkUserData_o  <= uplinkUserData_s;
+    uplinkEcData_o    <= uplinkEcData_s;
+    uplinkIcData_o    <= uplinkIcData_s;
     
     -- MGT
     mgt_inst: mgtEmul_top
@@ -472,7 +508,7 @@ begin                 --========####   Architecture Body   ####========--
             -- Config
             rxPMAInitVal_i                 => rxPMAInitVal_i
        ); 
-        
+
     -- Pattern aligner
     mgt_framealigner_10g24_inst: mgt_framealigner
         GENERIC map (
@@ -514,7 +550,7 @@ begin                 --========####   Architecture Body   ####========--
             c_allowedFalseHeader             => 32,
             c_allowedFalseHeaderOverN        => 40,
             c_requiredTrueHeader             => 30,
-            c_bitslip_mindly                 => 1   -- No need to wait for simulation
+            c_bitslip_mindly                 => 40   -- No need to wait for simulation
         )
         PORT map (     
             -- Clock(s)
@@ -549,6 +585,7 @@ begin                 --========####   Architecture Body   ####========--
                      
     sta_headerFlag_s  <= sta_headerFlag_10g24_s when uplinkSelectDataRate_i = '1' else
                          sta_headerFlag_5g12_s;
+                         
     -- Serial bit flip injector (when c_enableErrInj <= '1')
     serialErrInj_en_gen: if c_enableErrInj = '1' generate
     
@@ -570,7 +607,7 @@ begin                 --========####   Architecture Body   ####========--
                 uplinkErrorMaskInject_synch_s   <= (others => '0');
             
             elsif rising_edge(clk_mgtRxUsrclk_s) then
-                if sta_headerFlag_s = '1' then
+                if uplinkClkEn_s = '1' then
                     uplinkErrorMaskInject_synch_s   <= uplinkErrorMaskInject_i;
                 end if;
             end if;            
