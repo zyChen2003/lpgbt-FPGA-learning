@@ -678,7 +678,7 @@ begin                 --========####   Architecture Body   ####========--
 
     serialErrInj_dis_gen: if c_enableErrInj = '0' generate
         uplinkFrame_from_errInj_s    <= uplinkFrame_from_rxgb_s;
-        downlinkFrame_from_errInj_s  <= downlinkFrame_from_datapath_s;
+        downlinkFrame_from_errInj_2_s  <= downlinkFrame_from_datapath_s;
         upLinkWord_from_errInj_s     <= upLinkFrame_from_mgt_s;
     end generate;
     
