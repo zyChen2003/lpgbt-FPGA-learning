@@ -66,9 +66,10 @@ architecture behabioral of top_tb is
             downlinkSerial_o                 : out std_logic;                       --! Tx serial lane
             uplinkSerial_i                   : in  std_logic;                       --! Rx serial lane
             
-            rxPMAInitVal_i                   : in  integer range 0 to 256;          --! Start-up time emulation (random value set by the TCL script)
+            rxPMAInitVal_i                   : in  std_logic_vector(7 downto 0); --in  integer range 0 to 256;          --! Start-up time emulation (random value set by the TCL script)
 
             -- Test feature
+			downlink_skipCycle				 : in  std_logic_vector(1 downto 0);
             downlink_forceHeaderErr_i        : in  std_logic;                       --! Force wrong header (downlink)
             downlinkErrorMaskInject_i        : in  std_logic_vector(63 downto 0);   --! Force bit flip (downlink - serial)
             uplink_forceHeaderErr_i          : in  std_logic;                       --! Force wrong header (uplink)
@@ -226,7 +227,7 @@ architecture behabioral of top_tb is
         signal lpgbtfpga_uplinkrst_s              : std_logic;
         signal lpgbtfpga_uplinkrdy_s              : std_logic;
 
-        signal rxPMAInitVal_s                     : integer range 0 to 256;
+        signal rxPMAInitVal_s                     : std_logic_vector(7 downto 0);
         
         signal lpgbtfpga_downlinkUserData_s       : std_logic_vector(31 downto 0);
         signal lpgbtfpga_downlinkEcData_s         : std_logic_vector(1 downto 0);
@@ -456,6 +457,7 @@ begin                 --========####   Architecture Body   ####========--
             clk_mgtRxClk_o                   => open,
             
             -- Test feature
+			downlink_skipCycle				 => "00",
             downlink_forceHeaderErr_i        => downlink_forceHeaderErr_s,
             downlinkErrorMaskInject_i        => downlinkErrorMaskInject_s,
             uplink_forceHeaderErr_i          => uplink_forceHeaderErr_s,

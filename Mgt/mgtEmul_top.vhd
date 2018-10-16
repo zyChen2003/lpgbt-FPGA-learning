@@ -34,7 +34,7 @@ entity mgtEmul_top is
         ctr_clkSlip_i                  : in  std_logic;
         
         -- Config
-        rxPMAInitVal_i                 : in  integer range 0 to 256  -- Shall be random value set by a TCL script to make the startup time random
+        rxPMAInitVal_i                 : in  std_logic_vector(7 downto 0) --in  integer range 0 to 256  -- Shall be random value set by a TCL script to make the startup time random
    );   
 end mgtEmul_top;
 
@@ -139,8 +139,10 @@ begin                 --========####   Architecture Body   ####========--
         -- Counter
         variable startdelay    : integer range 0 to 256 := 0;
         variable clockcnter    : integer range 0 to 32 := 0;
+        variable rxPMAInitVal_i_integer : integer range 0 to 256 := 0;
     begin
         if rst_rxRst_i = '1' then        
+        	rxPMAInitVal_i_integer := to_integer(unsigned(rxPMAInitVal_i));
             clockcnter := 0;
             startdelay := 0;
             --wordcnter := 0;
@@ -148,7 +150,7 @@ begin                 --========####   Architecture Body   ####========--
         
         elsif rising_edge(clk_mgtSerialClk_i) then
         
-            if startdelay >= rxPMAInitVal_i then
+            if startdelay >= rxPMAInitVal_i_integer then
                 ctr_clkSlip_s   <= ctr_clkSlip_i;
                 
                 if ctr_clkSlip_s = '0' and ctr_clkSlip_i = '1' then
@@ -182,7 +184,7 @@ begin                 --========####   Architecture Body   ####========--
         elsif falling_edge(clk_mgtSerialClk_i) then 
         
         
-            if startdelay >= rxPMAInitVal_i then
+            if startdelay >= rxPMAInitVal_i_integer then
                 ctr_clkSlip_s   <= ctr_clkSlip_i;   
             
                 if ctr_clkSlip_s = '0' and ctr_clkSlip_i = '1' then  

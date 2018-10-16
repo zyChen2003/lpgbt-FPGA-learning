@@ -210,7 +210,7 @@ architecture behabioral of lpgbtemul_top is
             ctr_clkSlip_i                  : in  std_logic;
             
             -- Config
-            rxPMAInitVal_i                 : in  integer range 0 to 256  -- Shall be random value set by a TCL script to make the startup time random
+            rxPMAInitVal_i                 : in  std_logic_vector(7 downto 0)  -- Shall be random value set by a TCL script to make the startup time random
        );   
     END COMPONENT;
     
@@ -350,7 +350,7 @@ begin                 --========####   Architecture Body   ####========--
             ctr_clkSlip_i                  => ctr_clkSlip_s,
             
             -- Config
-            rxPMAInitVal_i                 => 0
+            rxPMAInitVal_i                 => (others=>'0')
        );
     
     mgt_rdy_o <= sta_mgtTxRdy_s and sta_mgtRxRdy_s;
