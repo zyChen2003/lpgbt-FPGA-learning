@@ -37,7 +37,7 @@ proc compile_project {} {
                 hdl/prbs/prbs7_64b_generator.vhd
                 hdl/lpgbtfpga_patternchecker.vhd
                 hdl/lpgbtfpga_patterngen.vhd
-                hdl/lpgbtfpga_sim_10g24_inst.vhd
+                hdl/lpgbtfpga_sim_10g24.vhd
                 hdl/clockemul_top.vhd
 				hdl/lpgbtemul_top.vhd
                 hdl/top_tb.vhd

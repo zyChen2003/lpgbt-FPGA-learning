@@ -754,79 +754,6 @@ architecture behabioral of lpgbtemul_top is
         );
     END COMPONENT;
 
-    -- Component declaration (SCA Model)
-    COMPONENT TOP_core_sca_tri
-        PORT (
-         -- Elink HDLC
-         link_clk            : in  STD_LOGIC;
-         link_clk_aux        : in  STD_LOGIC;
-         disable_aux        : in  STD_LOGIC;
-         tx_sd            : out STD_LOGIC;
-         tx_sd_aux        : out STD_LOGIC;
-         rx_sd            : in  STD_LOGIC;
-         rx_sd_aux        : in  STD_LOGIC;
-         tx_adr            : in  STD_LOGIC_VECTOR(7 downto 0);
-         CRE                : out STD_LOGIC_VECTOR(7 downto 0);
-         active_aux        : out STD_LOGIC;
-
-         -- JTAG
-         JTAG_TCK_pad_o    : out STD_LOGIC;
-         JTAG_TMS_pad_o    : out STD_LOGIC;
-         JTAG_TDO_pad_o    : out STD_LOGIC;
-         JTAG_TDI_pad_i    : in  STD_LOGIC;
-         JTAG_RST_pad_o    : out STD_LOGIC;
-
-         -- SPI
-         SPI_sclk_pad_o    : out STD_LOGIC;
-         SPI_ss_pad_o        : out STD_LOGIC_VECTOR(7 downto 0);
-         SPI_miso_pad_i    : in  STD_LOGIC;
-         SPI_mosi_pad_o    : out STD_LOGIC;
-
-         -- GPIO
-         GPIO_ext_pad_o   : out STD_LOGIC_VECTOR(31 downto 0);
-         GPIO_ext_padOE_o    : out STD_LOGIC_VECTOR(31 downto 0);
-         GPIO_clk_pad_i    : in  STD_LOGIC;
-         GPIO_ext_pad_i    : in  STD_LOGIC_VECTOR(31 downto 0);
-
-         -- I2C
-         SCL                : out STD_LOGIC_VECTOR(15 downto 0);
-         SCLEN            : out STD_LOGIC_VECTOR(15 downto 0);
-         SDA_in            : in  STD_LOGIC_VECTOR(15 downto 0);
-         SDA_out_inv        : out STD_LOGIC_VECTOR(15 downto 0);
-
-         -- ADC
-         ADC_wb_RES        : out STD_LOGIC;
-         ADC_wb_CLK        : out STD_LOGIC;
-         ADC_wb_SEL        : out STD_LOGIC;
-         ADC_wb_WE        : out STD_LOGIC;
-         ADC_wb_STB        : out STD_LOGIC;
-         ADC_wb_CYC        : out STD_LOGIC;
-         ADC_wb_ADR        : out STD_LOGIC_VECTOR(3 downto 0);
-         ADC_wb_DATi        : out STD_LOGIC_VECTOR(31 downto 0);
-         ADC_wb_DATo        : in  STD_LOGIC_VECTOR(31 downto 0);
-         ADC_wb_ACK        : in STD_LOGIC;
-         ADC_wb_INT        : in STD_LOGIC;
-
-         -- DAC
-         anaDAC_A            : out STD_LOGIC_VECTOR(7 downto 0);
-         anaDAC_B            : out STD_LOGIC_VECTOR(7 downto 0);
-         anaDAC_C            : out STD_LOGIC_VECTOR(7 downto 0);
-         anaDAC_D            : out STD_LOGIC_VECTOR(7 downto 0);
-
-         -- Reset Logic
-         PowerUpReset     : in  STD_LOGIC;
-         PromtReset        : in  STD_LOGIC;
-         Reset_BG            : out STD_LOGIC;
-
-         -- Auxiliary Port I2C
-         auxPort_TestEn    : in  STD_LOGIC;
-         auxPort_SCL        : in  STD_LOGIC;
-         auxPort_SDA_in    : in  STD_LOGIC;
-         auxPort_SDA_out    : out STD_LOGIC;
-         auxPort_SDA_oEn    : out STD_LOGIC
-        );
-    END COMPONENT;
-
     -- lpGBT modes of operation
     constant LPGBT_5G_FEC5_OFF      : std_logic_vector(3 downto 0) := "0000";
     constant LPGBT_5G_FEC5_TX       : std_logic_vector(3 downto 0) := "0001";
@@ -1008,13 +935,13 @@ begin                 --========####   Architecture Body   ####========--
             FUSE0xA0_EPCLK26CHNCNTRH  => x"0b",
             FUSE0xA2_EPCLK27CHNCNTRH  => x"0b",
             FUSE0xA4_EPCLK28CHNCNTRH  => x"09", --40MHz clock
-            FUSE0xC4_EPRX0CONTROL     => x"f6",
-            FUSE0xC5_EPRX1CONTROL     => x"f6",
-            FUSE0xC6_EPRX2CONTROL     => x"f6",
-            FUSE0xC7_EPRX3CONTROL     => x"f6",
-            FUSE0xC8_EPRX4CONTROL     => x"f6",
-            FUSE0xC9_EPRX5CONTROL     => x"f6",
-            FUSE0xCA_EPRX6CONTROL     => x"f6",
+            FUSE0xC4_EPRX0CONTROL     => x"fe",
+            FUSE0xC5_EPRX1CONTROL     => x"fe",
+            FUSE0xC6_EPRX2CONTROL     => x"fe",
+            FUSE0xC7_EPRX3CONTROL     => x"fe",
+            FUSE0xC8_EPRX4CONTROL     => x"fe",
+            FUSE0xC9_EPRX5CONTROL     => x"fe",
+            FUSE0xCA_EPRX6CONTROL     => x"fe",
             FUSE0xCB_EPRXECCONTROL    => x"02",
             FUSE0xA7_EPTXDATARATE     => x"ff", -- x55 => 80Mbps on each e-groups
             FUSE0xA9_EPTX10ENABLE     => x"ff",

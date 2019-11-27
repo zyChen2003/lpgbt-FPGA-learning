@@ -13,14 +13,14 @@ uplink_reset
 
 if {[lpgbt_waitForLock] != 0} {
   puts "Error: lpGBT is not locked"
-  quit -code -1
+  #quit -code -1
 } else {
   puts "Ok"
 }
 
 if {[uplink_waitForUnLock] != 0} {
   puts "Error: uplink is not locked"
-  quit -code -1
+  #quit -code -1
 } else {
   puts "Ok"
 }
