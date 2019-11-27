@@ -2,7 +2,7 @@
 --! @file
 --! @author Julian Mendez <julian.mendez@cern.ch> (CERN - EP-ESE-BE)
 --! @version 2.0
---! @brief KCU105 Example design top - Includes VIOs and pattern gen/check.
+--! @brief Simulation Example design - Includes pattern gen/check.
 -------------------------------------------------------
 
 -- IEEE VHDL standard library:
@@ -19,7 +19,10 @@ entity lpgbtfpga_sim_10g24 is
     port (
         mgtRefClk_i                        : in  std_logic;
         mgtRx_i                            : in  std_logic;
-        mgtTx_o                            : out std_logic
+        mgtTx_o                            : out std_logic;
+
+        lpgbtfpga_downlinkrst_i            : in  std_logic;
+        lpgbtfpga_uplinkrst_i              : in  std_logic
     );
 end lpgbtfpga_sim_10g24;
 
@@ -218,6 +221,9 @@ architecture behavioral of lpgbtfpga_sim_10g24 is
         signal reset_upchecker_s                  : std_logic;
 
 begin                 --========####   Architecture Body   ####========--
+
+    lpgbtfpga_downlinkrst_s <= lpgbtfpga_downlinkrst_i;
+    lpgbtfpga_uplinkrst_s   <= lpgbtfpga_uplinkrst_i;
 
     txClkEn_proc: process(lpgbtfpga_downlinkrst_s, lpgbtfpga_mgttxclk_s)
         variable cnter : integer range 0 to 8;
