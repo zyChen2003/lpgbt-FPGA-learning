@@ -18,7 +18,7 @@ if {[lpgbt_waitForLock] != 0} {
   puts "Ok"
 }
 
-if {[uplink_waitForUnLock] != 0} {
+if {[uplink_waitForLock] != 0} {
   puts "Error: uplink is not locked"
   #quit -code -1
 } else {
