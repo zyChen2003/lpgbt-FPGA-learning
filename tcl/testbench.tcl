@@ -2,27 +2,41 @@ proc compile_project {} {
 
 	set library_file_list {
 		work {	lpgbt-fpga/lpgbtfpga_package.vhd
-				lpgbt-fpga/dataPath/downlink_interleaver.vhd
-				lpgbt-fpga/fecCodec/fec_rsEncoderN7K5.vhd
-				lpgbt-fpga/dataPath/downlink_fecEncoder.vhd
-				lpgbt-fpga/scrDscr/scrambler_36bitOrder36.vhd
-				lpgbt-fpga/dataPath/downlink_dataPath.vhd
-                lpgbt-fpga/dataPath/uplink_deinterleaverFec5.vhd
-                lpgbt-fpga/dataPath/uplink_deinterleaverFec12.vhd
-                lpgbt-fpga/dataPath/uplink_deinterleaver.vhd
-                lpgbt-fpga/fecCodec/fec_rsDecoderN31K29.vhd
-                lpgbt-fpga/fecCodec/fec_rsDecoderN15K13.vhd
-                lpgbt-fpga/dataPath/uplink_decoder.vhd
-                lpgbt-fpga/scrDscr/descrambler_51bitOrder49.vhd
-                lpgbt-fpga/scrDscr/descrambler_53bitOrder49.vhd
-                lpgbt-fpga/scrDscr/descrambler_58bitOrder58.vhd
-                lpgbt-fpga/scrDscr/descrambler_60bitOrder58.vhd
-                lpgbt-fpga/dataPath/uplink_descrambler.vhd
-                lpgbt-fpga/dataPath/uplink_dataPath.vhd
-                lpgbt-fpga/gearbox/txgearbox.vhd
-                lpgbt-fpga/gearbox/rxgearbox.vhd
-                lpgbt-fpga/mgtFrameAligner/mgt_frameAligner.vhd
+                lpgbt-fpga/downlink/rs_encoder_N7K5.vhd
+                lpgbt-fpga/downlink/lpgbtfpga_txgearbox.vhd
+                lpgbt-fpga/downlink/lpgbtfpga_interleaver.vhd
+                lpgbt-fpga/downlink/lpgbtfpga_scrambler.vhd
+                lpgbt-fpga/downlink/lpgbtfpga_encoder.vhd
+                lpgbt-fpga/lpbgtfpga_downlink.vhd
+                lpgbt-fpga/uplink/descrambler_51bitOrder49.vhd
+                lpgbt-fpga/uplink/descrambler_53bitOrder49.vhd
+                lpgbt-fpga/uplink/descrambler_58bitOrder58.vhd
+                lpgbt-fpga/uplink/descrambler_60bitOrder58.vhd
+                lpgbt-fpga/uplink/fec_rsDecoderN15K13.vhd
+                lpgbt-fpga/uplink/fec_rsDecoderN31K29.vhd
+                lpgbt-fpga/uplink/lpgbtfpga_decoder.vhd
+                lpgbt-fpga/uplink/lpgbtfpga_deinterleaver.vhd
+                lpgbt-fpga/uplink/lpgbtfpga_descrambler.vhd
+                lpgbt-fpga/uplink/lpgbtfpga_framealigner.vhd
+                lpgbt-fpga/uplink/lpgbtfpga_rxgearbox.vhd
+                lpgbt-fpga/lpgbtfpga_uplink.vhd
                 mgt/mgtEmul_top.vhd
+                hdl/bus_multiplexer_pkg.vhd
+                hdl/lpgbtfpga_10g24.vhd
+                hdl/prbs/prbs7_1b_checker.vhd
+                hdl/prbs/prbs7_2b_checker.vhd
+                hdl/prbs/prbs7_4b_checker.vhd
+                hdl/prbs/prbs7_8b_checker.vhd
+                hdl/prbs/prbs7_16b_checker.vhd
+                hdl/prbs/prbs7_32b_checker.vhd
+                hdl/prbs/prbs7_1b_generator.vhd
+                hdl/prbs/prbs7_2b_generator.vhd
+                hdl/prbs/prbs7_4b_generator.vhd
+                hdl/prbs/prbs7_8b_generator.vhd
+                hdl/prbs/prbs7_64b_generator.vhd
+                hdl/lpgbtfpga_patternchecker.vhd
+                hdl/lpgbtfpga_patterngen.vhd
+                hdl/lpgbtfpga_sim_10g24.vhd
 				}
 
 	}
@@ -50,15 +64,15 @@ proc compile_project {} {
 proc simulate {{restart "restart"}} {
 
 	if { $restart == "start" } {
-		eval vsim work.top_tb -t 10ps -novopt
-        reset_waves
+		eval vsim work.lpgbtfpga_sim_10g24 -t 10ps -novopt
+        #reset_waves
 	}
 
 	restart -force
 
-    set initRxPMA [expr {round(rand()*256)}]
-    puts $initRxPMA
-    force -freeze sim:/top_tb/rxPMAInitVal_s [format "%x" $initRxPMA] 0
+    #set initRxPMA [expr {round(rand()*256)}]
+    #puts $initRxPMA
+    #force -freeze sim:/top_tb/rxPMAInitVal_s [format "%x" $initRxPMA] 0
 
 }
 
