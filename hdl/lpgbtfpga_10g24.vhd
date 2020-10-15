@@ -97,88 +97,89 @@ architecture behavioral of lpgbtFpga_10g24 is
        );
     END COMPONENT;
 
-    COMPONENT LpGBTFPGA_Downlink
+    component lpgbtfpga_downlink IS
        GENERIC(
-             -- Expert parameters
-             c_multicyleDelay              : integer range 0 to 7 := 3;                          --! Multicycle delay
-             c_clockRatio                  : integer := 8;                                       --! Clock ratio is clock_out / 40 (shall be an integer - E.g.: 320/40 = 8)
-             c_outputWidth                 : integer                                             --! Transceiver's word size
-        );
-        port (
-             -- Clocks
-             clk_i                         : in  std_logic;                                      --! Downlink datapath clock (either 320 or 40MHz)
-             clkEn_i                       : in  std_logic;                                      --! Clock enable (1 over 8 when encoding runs @ 320Mhz, '1' @ 40MHz)
-             rst_n_i                       : in  std_logic;                                      --! Downlink reset signal (Tx ready from the transceiver)
+            -- Expert parameters
+            c_multicyleDelay              : integer RANGE 0 to 7 := 3;                          --! Multicycle delay: Used to relax the timing constraints
+            c_clockRatio                  : integer := 8;                                       --! Clock ratio is clock_out / 40 (shall be an integer - E.g.: 320/40 = 8)
+            c_outputWidth                 : integer                                             --! Transceiver's word size (Typically 32 bits)
+       );
+       PORT (
+            -- Clocks
+            clk_i                         : in  std_logic;                                      --! Downlink datapath clock (Transceiver Tx User clock, typically 320MHz)
+            clkEn_i                       : in  std_logic;                                      --! Clock enable (1 pulse over 8 clock cycles when encoding runs @ 320Mhz)
+            rst_n_i                       : in  std_logic;                                      --! Downlink reset SIGNAL (Tx ready from the transceiver)
+    
+            -- Down link
+            userData_i                    : in  std_logic_vector(31 downto 0);                  --! Downlink data (User)
+            ECData_i                      : in  std_logic_vector(1 downto 0);                   --! Downlink EC field
+            ICData_i                      : in  std_logic_vector(1 downto 0);                   --! Downlink IC field
+    
+            -- Output
+            mgt_word_o                    : out std_logic_vector((c_outputWidth-1) downto 0);   --! Downlink encoded frame (IC + EC + User Data + FEC)
+    
+            -- Configuration
+            interleaverBypass_i           : in  std_logic;                                      --! Bypass downlink interleaver (test purpose only)
+            encoderBypass_i               : in  std_logic;                                      --! Bypass downlink FEC (test purpose only)
+            scramblerBypass_i             : in  std_logic;                                      --! Bypass downlink scrambler (test purpose only)
+    
+            -- Status
+            rdy_o                         : out std_logic                                       --! Downlink ready status
+       );
+    END component lpgbtfpga_downlink;
 
-             -- Down link
-             userData_i                    : in  std_logic_vector(31 downto 0);                  --! Downlink data (user)
-             ECData_i                      : in  std_logic_vector(1 downto 0);                   --! Downlink EC field
-             ICData_i                      : in  std_logic_vector(1 downto 0);                   --! Downlink IC field
-
-             -- Output
-             mgt_word_o                    : out std_logic_vector((c_outputWidth-1) downto 0);   --! Downlink encoded frame (IC + EC + User Data + FEC)
-
-             -- Configuration
-             interleaverBypass_i           : in  std_logic;                                      --! Bypass downlink interleaver (test purpose only)
-             encoderBypass_i               : in  std_logic;                                      --! Bypass downlink FEC (test purpose only)
-             scramblerBypass_i             : in  std_logic;                                      --! Bypass downlink scrambler (test purpose only)
-
-             -- Status
-             rdy_o                         : out std_logic                                       --! Downlink ready status
-        );
-    END COMPONENT;
-
-    COMPONENT LpGBTFPGA_Uplink
+    component lpgbtfpga_uplink IS
        GENERIC(
-             -- General configuration
-             DATARATE                        : integer range 0 to 2 := DATARATE_5G12;              --! Datarate selection can be: DATARATE_10G24 or DATARATE_5G12
-             FEC                             : integer range 0 to 2 := FEC5;                       --! FEC selection can be: FEC5 or FEC12
-
-             -- Expert parameters
-             c_multicyleDelay                : integer range 0 to 7 := 3;                          --! Multicycle delay
-             c_clockRatio                    : integer;                                            --! Clock ratio is mgt_userclk / 40 (shall be an integer)
-             c_mgtWordWidth                  : integer;                                            --! Bus size of the input word
-             c_allowedFalseHeader            : integer;                                            --! Number of false header allowed to avoid unlock on frame error
-             c_allowedFalseHeaderOverN       : integer;                                            --! Number of header checked to know wether the lock is lost or not
-             c_requiredTrueHeader            : integer;                                            --! Number of true header required to go in locked state
-             c_bitslip_mindly                : integer := 1;                                       --! Number of clock cycle required when asserting the bitslip signal
-             c_bitslip_waitdly               : integer := 40                                       --! Number of clock cycle required before being back in a stable state
-        );
-        PORT (
-             -- Clock and reset
-             clk_freeRunningClk_i            : in  std_logic;
-             uplinkClk_i                     : in  std_logic;                                      --! Input clock (Rx user clock from transceiver)
-             uplinkClkOutEn_o                : out std_logic;                                      --! Clock enable to be used in the user's logic
-             uplinkRst_n_i                   : in  std_logic;                                      --! Uplink reset signal (Rx ready from the transceiver)
-
-             -- Input
-             mgt_word_o                      : in  std_logic_vector((c_mgtWordWidth-1) downto 0);  --! Input frame coming from the MGT
-
-             -- Data
-             userData_o                      : out std_logic_vector(229 downto 0);                 --! User output (decoded data). The payload size varies depending on the
-                                                                                                         --! datarate/FEC configuration:
-                                                                                                         --!     * *FEC5 / 5.12 Gbps*: 112bit
-                                                                                                         --!     * *FEC12 / 5.12 Gbps*: 98bit
-                                                                                                         --!     * *FEC5 / 10.24 Gbps*: 230bit
-                                                                                                         --!     * *FEC12 / 10.24 Gbps*: 202bit
-             EcData_o                        : out std_logic_vector(1 downto 0);                   --! EC field value received from the LpGBT
-             IcData_o                        : out std_logic_vector(1 downto 0);                   --! IC field value received from the LpGBT
-
-             -- Control
-             bypassInterleaver_i             : in  std_logic;                                      --! Bypass uplink interleaver (test purpose only)
-             bypassFECEncoder_i              : in  std_logic;                                      --! Bypass uplink FEC (test purpose only)
-             bypassScrambler_i               : in  std_logic;                                      --! Bypass uplink scrambler (test purpose only)
-
-             -- Transceiver control
-             mgt_bitslipCtrl_o               : out std_logic;                                      --! Control the Bitslib/RxSlide port of the Mgt
-
-             -- Status
-             dataCorrected_o                 : out std_logic_vector(229 downto 0);                 --! Flag allowing to know which bit(s) were toggled by the FEC
-             IcCorrected_o                   : out std_logic_vector(1 downto 0);                   --! Flag allowing to know which bit(s) of the IC field were toggled by the FEC
-             EcCorrected_o                   : out std_logic_vector(1 downto 0);                   --! Flag allowing to know which bit(s) of the EC field  were toggled by the FEC
-             rdy_o                           : out std_logic                                       --! Ready signal from the uplink decoder
-        );
-    END COMPONENT;
+            -- General configuration
+            DATARATE                        : integer RANGE 0 to 2;                               --! Datarate selection can be: DATARATE_10G24 or DATARATE_5G12
+            FEC                             : integer RANGE 0 to 2;                               --! FEC selection can be: FEC5 or FEC12
+    
+            -- Expert parameters
+            c_multicyleDelay                : integer RANGE 0 to 7 := 3;                          --! Multicycle delay: Used to relax the timing constraints
+            c_clockRatio                    : integer;                                            --! Clock ratio is mgt_Userclk / 40 (shall be an integer)
+            c_mgtWordWidth                  : integer;                                            --! Bus size of the input word (typically 32 bits)
+            c_allowedFalseHeader            : integer;                                            --! Number of false header allowed (among c_allowedFalseHeaderOverN) to avoid unlock on frame error
+            c_allowedFalseHeaderOverN       : integer;                                            --! Number of header checked to know wether the lock is lost or not
+            c_requiredTrueHeader            : integer;                                            --! Number of consecutive correct header required to go in locked state
+            c_bitslip_mindly                : integer := 1;                                       --! Number of clock cycle required when asserting the bitslip signal
+            c_bitslip_waitdly               : integer := 40                                       --! Number of clock cycle required before being back in a stable state
+       );
+       PORT (
+            -- Clock and reset
+            uplinkClk_i                     : in  std_logic;                                      --! Uplink datapath clock (Transceiver Rx User clock, typically 320MHz)
+            uplinkClkOutEn_o                : out std_logic;                                      --! Clock enable indicating a new data is valid
+            uplinkRst_n_i                   : in  std_logic;                                      --! Uplink reset signal (Rx ready from the transceiver)
+    
+            -- Input
+            mgt_word_i                      : in  std_logic_vector((c_mgtWordWidth-1) downto 0);  --! Input frame coming from the MGT
+    
+            -- Data
+            userData_o                      : out std_logic_vector(229 downto 0);                 --! User output (decoded data). The payload size varies depending on the
+                                                                                                  --! datarate/FEC configuration:
+                                                                                                  --!     * *FEC5 / 5.12 Gbps*: 112bit
+                                                                                                  --!     * *FEC12 / 5.12 Gbps*: 98bit
+                                                                                                  --!     * *FEC5 / 10.24 Gbps*: 230bit
+                                                                                                  --!     * *FEC12 / 10.24 Gbps*: 202bit
+            EcData_o                        : out std_logic_vector(1 downto 0);                   --! EC field value received from the LpGBT
+            IcData_o                        : out std_logic_vector(1 downto 0);                   --! IC field value received from the LpGBT
+    
+            -- Control
+            bypassInterleaver_i             : in  std_logic;                                      --! Bypass uplink interleaver (test purpose only)
+            bypassFECEncoder_i              : in  std_logic;                                      --! Bypass uplink FEC (test purpose only)
+            bypassScrambler_i               : in  std_logic;                                      --! Bypass uplink scrambler (test purpose only)
+    
+            -- Transceiver control
+            mgt_bitslipCtrl_o               : out std_logic;                                      --! Control the Bitslip/RxSlide port of the Mgt
+    
+            -- Status
+            dataCorrected_o                 : out std_logic_vector(229 downto 0);                 --! Flag allowing to know which bit(s) were toggled by the FEC
+            IcCorrected_o                   : out std_logic_vector(1 downto 0);                   --! Flag allowing to know which bit(s) of the IC field were toggled by the FEC
+            EcCorrected_o                   : out std_logic_vector(1 downto 0);                   --! Flag allowing to know which bit(s) of the EC field  were toggled by the FEC
+            rdy_o                           : out std_logic;                                      --! Ready SIGNAL from the uplink decoder
+            frameAlignerEven_o              : out std_logic                                       --! Number of bit slip is even (required only for advanced applications)
+    
+       );
+    END component lpgbtfpga_uplink;
 
     signal downlink_mgtword_s               : std_logic_vector(31 downto 0);
     signal uplink_mgtword_s                 : std_logic_vector(31 downto 0);
@@ -189,7 +190,7 @@ architecture behavioral of lpgbtFpga_10g24 is
 
 begin                 --========####   Architecture Body   ####========--
 
-    downlink_inst: lpgbtfpga_Downlink
+    downlink_inst: lpgbtfpga_downlink
        GENERIC MAP(
             -- Expert parameters
             c_multicyleDelay              => 3,
@@ -252,7 +253,7 @@ begin                 --========####   Architecture Body   ####========--
     uplinkClk_o <= clk_mgtRxClk_s;
     clk_mgtRxClk_o <= clk_mgtRxClk_s;
 
-    uplink_inst: lpgbtfpga_Uplink
+    uplink_inst: lpgbtfpga_uplink
        GENERIC MAP(
             -- General configuration
             DATARATE                        => DATARATE_10G24,
@@ -270,13 +271,12 @@ begin                 --========####   Architecture Body   ####========--
        )
        PORT MAP(
             -- Clock and reset
-            clk_freeRunningClk_i            => '1',
             uplinkClk_i                     => clk_mgtRxClk_s,
             uplinkClkOutEn_o                => uplinkClkEn_o,
             uplinkRst_n_i                   => mgt_rxrdy_s,
 
             -- Input
-            mgt_word_o                      => uplink_mgtword_s,
+            mgt_word_i                      => uplink_mgtword_s,
 
             -- Data
             userData_o                      => uplinkUserData_o,
@@ -295,7 +295,8 @@ begin                 --========####   Architecture Body   ####========--
             dataCorrected_o                 => open,
             IcCorrected_o                   => open,
             EcCorrected_o                   => open,
-            rdy_o                           => uplinkReady_o
+            rdy_o                           => uplinkReady_o,
+            frameAlignerEven_o              => open
        );
 end behavioral;
 --=================================================================================================--

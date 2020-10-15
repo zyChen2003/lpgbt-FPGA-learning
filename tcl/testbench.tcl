@@ -1,14 +1,14 @@
 proc compile_project {} {
 
 	set library_file_list {
-		work {	lpgbt-model/rtl/questa/lpGBT.svp
+		work {	lpgbt_model/rtl/questa/lpGBT.svp
                 lpgbt-fpga/lpgbtfpga_package.vhd
                 lpgbt-fpga/downlink/rs_encoder_N7K5.vhd
                 lpgbt-fpga/downlink/lpgbtfpga_txgearbox.vhd
                 lpgbt-fpga/downlink/lpgbtfpga_interleaver.vhd
                 lpgbt-fpga/downlink/lpgbtfpga_scrambler.vhd
                 lpgbt-fpga/downlink/lpgbtfpga_encoder.vhd
-                lpgbt-fpga/lpbgtfpga_downlink.vhd
+                lpgbt-fpga/lpgbtfpga_downlink.vhd
                 lpgbt-fpga/uplink/descrambler_51bitOrder49.vhd
                 lpgbt-fpga/uplink/descrambler_53bitOrder49.vhd
                 lpgbt-fpga/uplink/descrambler_58bitOrder58.vhd
@@ -39,7 +39,7 @@ proc compile_project {} {
                 hdl/lpgbtfpga_patterngen.vhd
                 hdl/lpgbtfpga_sim_10g24.vhd
                 hdl/clockemul_top.vhd
-				hdl/lpgbtemul_top.vhd
+				hdl/lpgbt_model_wrapper.vhd
                 hdl/top_tb.vhd
 				}
 
@@ -68,7 +68,7 @@ proc compile_project {} {
 proc simulate {{restart "restart"}} {
 
 	if { $restart == "start" } {
-		eval vsim work.top_tb -t 1ps -novopt
+		eval vsim -voptargs=+acc=lprn work.top_tb -t 1ps
         reset_waves
 	}
 
@@ -92,8 +92,8 @@ proc reset_waves {} {
 	add wave -label "FPGA Up rst"               sim:/top_tb/lpgbtfpga_uplinkrst_s
 	add wave -label "FPGA Up rdy"               sim:/top_tb/lpgbtfpga_sim_10g24_inst/lpgbtfpga_uplinkrdy_s
 
-    add wave -label "Emul RstN"                 sim:/top_tb/lpgbt_rstn_s
-    add wave -label "Emul Rdy"                  sim:/top_tb/lpgbt_rdy_s
+    add wave -label "ASIC RstN"                 sim:/top_tb/lpgbt_rstn_s
+    add wave -label "ASIC Rdy"                  sim:/top_tb/lpgbt_rdy_s
 
 	add wave -noupdate -divider -height 20 "Serial lanes"
 	add wave -label "Clock"  	                sim:/top_tb/clk_mgtSerial_s
@@ -145,8 +145,8 @@ proc reset_waves {} {
     #add wave -label "Rx. Transaction ID"         sim:/top_tb/ecRecTrID
 
     #add wave -noupdate -divider -height 20 "External control"
-    #add wave -label "EC from SCA"                 sim:/top_tb/lpgbtemul_top_inst/dat_ec_fromsca_s
-    #add wave -label "EC To SCA"                   sim:/top_tb/lpgbtemul_top_inst/dat_ec_tosca_s
+    #add wave -label "EC from SCA"                 sim:/top_tb/lpgbt_model_wrapper_inst/dat_ec_fromsca_s
+    #add wave -label "EC To SCA"                   sim:/top_tb/lpgbt_model_wrapper_inst/dat_ec_tosca_s
 
     add wave -noupdate -divider -height 20 "LpGBT Downlink"
     add wave -label "ePort 0"                   sim:/top_tb/dat_eport0_downlink_s
@@ -197,35 +197,35 @@ proc reset_waves {} {
     add wave -label "ePort 27"                  sim:/top_tb/dat_eport63_uplink_s
 
     add wave -noupdate -divider -height 20 "LpGBT eClks"
-    add wave -label "eClk0"                      sim:/top_tb/lpgbtemul_top_inst/clk_eport0_o
-    add wave -label "eClk1"                      sim:/top_tb/lpgbtemul_top_inst/clk_eport1_o
-    add wave -label "eClk2"                      sim:/top_tb/lpgbtemul_top_inst/clk_eport2_o
-    add wave -label "eClk3"                      sim:/top_tb/lpgbtemul_top_inst/clk_eport3_o
-    add wave -label "eClk4"                      sim:/top_tb/lpgbtemul_top_inst/clk_eport4_o
-    add wave -label "eClk5"                      sim:/top_tb/lpgbtemul_top_inst/clk_eport5_o
-    add wave -label "eClk6"                      sim:/top_tb/lpgbtemul_top_inst/clk_eport6_o
-    add wave -label "eClk7"                      sim:/top_tb/lpgbtemul_top_inst/clk_eport7_o
-    add wave -label "eClk8"                      sim:/top_tb/lpgbtemul_top_inst/clk_eport8_o
-    add wave -label "eClk9"                      sim:/top_tb/lpgbtemul_top_inst/clk_eport9_o
-    add wave -label "eClk10"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport10_o
-    add wave -label "eClk11"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport11_o
-    add wave -label "eClk12"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport12_o
-    add wave -label "eClk13"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport13_o
-    add wave -label "eClk14"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport14_o
-    add wave -label "eClk15"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport15_o
-    add wave -label "eClk16"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport16_o
-    add wave -label "eClk17"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport17_o
-    add wave -label "eClk18"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport18_o
-    add wave -label "eClk19"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport19_o
-    add wave -label "eClk20"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport20_o
-    add wave -label "eClk21"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport21_o
-    add wave -label "eClk22"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport22_o
-    add wave -label "eClk23"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport23_o
-    add wave -label "eClk24"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport24_o
-    add wave -label "eClk25"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport25_o
-    add wave -label "eClk26"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport26_o
-    add wave -label "eClk27"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport27_o
-    add wave -label "eClk28"                     sim:/top_tb/lpgbtemul_top_inst/clk_eport28_o
+    add wave -label "eClk0"                      sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport0_o
+    add wave -label "eClk1"                      sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport1_o
+    add wave -label "eClk2"                      sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport2_o
+    add wave -label "eClk3"                      sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport3_o
+    add wave -label "eClk4"                      sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport4_o
+    add wave -label "eClk5"                      sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport5_o
+    add wave -label "eClk6"                      sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport6_o
+    add wave -label "eClk7"                      sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport7_o
+    add wave -label "eClk8"                      sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport8_o
+    add wave -label "eClk9"                      sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport9_o
+    add wave -label "eClk10"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport10_o
+    add wave -label "eClk11"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport11_o
+    add wave -label "eClk12"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport12_o
+    add wave -label "eClk13"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport13_o
+    add wave -label "eClk14"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport14_o
+    add wave -label "eClk15"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport15_o
+    add wave -label "eClk16"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport16_o
+    add wave -label "eClk17"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport17_o
+    add wave -label "eClk18"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport18_o
+    add wave -label "eClk19"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport19_o
+    add wave -label "eClk20"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport20_o
+    add wave -label "eClk21"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport21_o
+    add wave -label "eClk22"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport22_o
+    add wave -label "eClk23"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport23_o
+    add wave -label "eClk24"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport24_o
+    add wave -label "eClk25"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport25_o
+    add wave -label "eClk26"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport26_o
+    add wave -label "eClk27"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport27_o
+    add wave -label "eClk28"                     sim:/top_tb/lpgbt_model_wrapper_inst/clk_eport28_o
 }
 
 #lpGBT Functions

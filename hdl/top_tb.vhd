@@ -29,13 +29,12 @@ architecture behabioral of top_tb is
             mgtRefClk_i                        : in  std_logic;
             mgtRx_i                            : in  std_logic;
             mgtTx_o                            : out std_logic;
-
             lpgbtfpga_downlinkrst_i            : in  std_logic;
             lpgbtfpga_uplinkrst_i              : in  std_logic
         );
     END COMPONENT;
 
-    COMPONENT lpgbtemul_top
+    COMPONENT lpgbt_model_wrapper
         PORT (
             -- Clocks
             clk_refclk_i            : in  std_logic;
@@ -348,11 +347,11 @@ begin                 --========####   Architecture Body   ####========--
 
 
     -- LpGBT Model
-    lpgbtemul_top_inst: lpgbtemul_top
+    lpgbt_model_wrapper_inst: lpgbt_model_wrapper
         port map(
             -- Clocks
-            clk_refclk_i            => clk_lpgbtRefClk_s,
-
+            clk_refclk_i            => '0',-- In transceiver mode, the lpGBT does not need a reference clock
+                                           -- Timing will be recovered from the serial stream
             -- Reset
             rst_lpgbtrstn_i         => lpgbt_rstn_s,
 

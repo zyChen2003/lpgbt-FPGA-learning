@@ -35,11 +35,11 @@ to help the user in designing its own system in the most efficient way. **Exampl
 
 ## How-to
 
-Before running the tcl scripts, the lpgbt-model and gbt-sc submodules have to be updated by executing the following procedure:
+Before running the tcl scripts, the lpgbt_model and lpgbt-fpga submodules have to be updated by executing the following procedure:
 
-> **Tip:** Before using the example designs, the users have to update the GBT-SC submodule using the following terminal commands:
+> **Tip:** Before using the simulation, the users have to update the the submodules using the following terminal commands:
 > ```
-> cd lpgbt-fpga
+> cd lpgbt-fpga-simulation
 > git submodule init
 > git submodule update
 > ```
@@ -57,8 +57,8 @@ The `tcl/testbench.tcl` script expose different functions allowing to run the si
 First step consists in loading the firmware, compiling the sources and starting the simulation.
 
 ```
-1. Open questasim or modelsim
-2. In TCL console, cd to the LpGBT-FPGA folder: "cd C:/git/lpgbt-fpga/"
+1. Open Modelsim (the simulation was tested in ModelSim SE 10.7)
+2. In TCL console, cd to the LpGBT-FPGA folder: "cd C:/git/lpgbt-fpga-simulation/"
 3. Source the TCL script: "source TCL/testbench.tcl"
 4. Compile the project: "compile_project"
 5. Run the simulation: simulate "start"

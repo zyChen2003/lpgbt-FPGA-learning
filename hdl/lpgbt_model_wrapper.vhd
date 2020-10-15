@@ -8,7 +8,7 @@ use work.lpgbtfpga_package.all;
 --#######################################   Entity   ##############################################--
 --=================================================================================================--
 
-entity lpgbtemul_top is
+entity lpgbt_model_wrapper is
     port(
         -- Clocks
         clk_refclk_i            : in  std_logic;
@@ -149,13 +149,13 @@ entity lpgbtemul_top is
         dat_gpio14_io           : inout std_logic;
         dat_gpio15_io           : inout std_logic
     );
-end lpgbtemul_top;
+end lpgbt_model_wrapper;
 
 --=================================================================================================--
 --####################################   Architecture   ###########################################--
 --=================================================================================================--
 
-architecture behabioral of lpgbtemul_top is
+architecture behabioral of lpgbt_model_wrapper is
 
     COMPONENT lpGBT
         GENERIC(
@@ -1228,7 +1228,7 @@ begin                 --========####   Architecture Body   ####========--
             ADR3                 => '0',
 
             -- lock mode
-            LOCKMODE             => '0',
+            LOCKMODE             => '1',
 
             -- reset (active low)
             RSTB                 => '1', --rst_lpgbtrstn_i,

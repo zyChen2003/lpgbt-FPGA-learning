@@ -1,6 +1,6 @@
 [submodule "lpgbt-fpga"]
 	path = lpgbt-fpga
 	url = https://gitlab.cern.ch/gbt-fpga/lpgbt-fpga.git
-[submodule "lpgbt-model"]
-	path = lpgbt-model
+[submodule "lpgbt_model"]
+	path = lpgbt_model
 	url = https://gitlab.cern.ch/lpgbt/lpgbt_model.git
