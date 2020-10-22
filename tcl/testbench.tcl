@@ -21,9 +21,11 @@ proc compile_project {} {
                 lpgbt-fpga/uplink/lpgbtfpga_framealigner.vhd
                 lpgbt-fpga/uplink/lpgbtfpga_rxgearbox.vhd
                 lpgbt-fpga/lpgbtfpga_uplink.vhd
-                mgt/mgtEmul_top.vhd
-                hdl/bus_multiplexer_pkg.vhd
-                hdl/lpgbtfpga_10g24.vhd
+                mgt/serdes_ideal.vhd
+                cdc_user/cdc_rx.vhd			
+                cdc_user/cdc_tx.vhd
+                hdl/bus_multiplexer_pkg.vhd			
+                hdl/lpgbtfpga.vhd
                 hdl/prbs/prbs7_1b_checker.vhd
                 hdl/prbs/prbs7_2b_checker.vhd
                 hdl/prbs/prbs7_4b_checker.vhd
@@ -37,8 +39,7 @@ proc compile_project {} {
                 hdl/prbs/prbs7_64b_generator.vhd
                 hdl/lpgbtfpga_patternchecker.vhd
                 hdl/lpgbtfpga_patterngen.vhd
-                hdl/lpgbtfpga_sim_10g24.vhd
-                hdl/clockemul_top.vhd
+                hdl/lpgbtfpga_sim.vhd
 				hdl/lpgbt_model_wrapper.vhd
                 hdl/top_tb.vhd
 				}
@@ -65,88 +66,39 @@ proc compile_project {} {
     return 0
 }
 
-proc simulate {{restart "restart"}} {
-
-	if { $restart == "start" } {
-		eval vsim -voptargs=+acc=lprn work.top_tb -t 1ps
-        reset_waves
-	}
-
-	restart -force
-
-    #set initRxPMA [expr {round(rand()*256)}]
-    #puts $initRxPMA
-    #force -freeze sim:/top_tb/rxPMAInitVal_s [format "%x" $initRxPMA] 0
-
+proc simulate {fec datarate} {
+    eval vsim -voptargs=+acc=lprn work.top_tb -gFEC=$fec -gDATARATE=$datarate -t 1ps
+    reset_waves
 }
 
 proc reset_waves {} {
 	delete wave *
 
 	add wave -noupdate -divider -height 20 "Clock & Reset"
-	add wave -label "LpGBT RefClk"  	        sim:/top_tb/clk_lpgbtRefClk_s
-	add wave -label "Clock MGTSerial"  	        sim:/top_tb/clk_mgtSerial_s
+	add wave -label "Bunch Clock"  	        sim:/top_tb/clk_bunch_clock
 
-	add wave -label "FPGA Down rst"             sim:/top_tb/lpgbtfpga_downlinkrst_s
-	add wave -label "FPGA Down rdy"             sim:/top_tb/lpgbtfpga_sim_10g24_inst/lpgbtfpga_downlinkrdy_s
-	add wave -label "FPGA Up rst"               sim:/top_tb/lpgbtfpga_uplinkrst_s
-	add wave -label "FPGA Up rdy"               sim:/top_tb/lpgbtfpga_sim_10g24_inst/lpgbtfpga_uplinkrdy_s
+	add wave -label "FPGA Down rst"             sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_downlinkrst_s
+	add wave -label "FPGA Down rdy"             sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_downlinkrdy_s
+	add wave -label "FPGA Up rst"               sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_uplinkrst_s
+	add wave -label "FPGA Up rdy"               sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_uplinkrdy_s
 
     add wave -label "ASIC RstN"                 sim:/top_tb/lpgbt_rstn_s
     add wave -label "ASIC Rdy"                  sim:/top_tb/lpgbt_rdy_s
 
 	add wave -noupdate -divider -height 20 "Serial lanes"
-	add wave -label "Clock"  	                sim:/top_tb/clk_mgtSerial_s
-	add wave -label "Downlink"  		        sim:/top_tb/downlinkSerial_s
-    add wave -label "Uplink"                    sim:/top_tb/uplinkSerial_s
-
-	add wave -noupdate -divider -height 20 "LpGBT-FPGA Config"
-	#add wave -label "MGT Init ph."  	        sim:/top_tb/rxPMAInitVal_s
+	add wave -label "Clock MGT Serial"   sim:/top_tb/clk_mgtser	
+	add wave -label "Downlink"  		        sim:/top_tb/downlinkSerial
+    add wave -label "Uplink"                    sim:/top_tb/uplinkSerial
 
 	add wave -noupdate -divider -height 20 "LpGBT-FPGA Downlink"
-	add wave -label "Downlink user"  	        sim:/top_tb/lpgbtfpga_sim_10g24_inst/lpgbtfpga_downlinkUserData_s
-	add wave -label "Downlink EC"  	            sim:/top_tb/lpgbtfpga_sim_10g24_inst/lpgbtfpga_downlinkEcData_s
-	add wave -label "Downlink IC"     	        sim:/top_tb/lpgbtfpga_sim_10g24_inst/lpgbtfpga_downlinkIcData_s
+	add wave -label "Downlink user"  	        sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_downlinkUserData_s
+	add wave -label "Downlink EC"  	            sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_downlinkEcData_s
+	add wave -label "Downlink IC"     	        sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_downlinkIcData_s
 
 	add wave -noupdate -divider -height 20 "LpGBT-FPGA Uplink"
-	add wave -label "Uplink user"  	            sim:/top_tb/lpgbtfpga_sim_10g24_inst/lpgbtfpga_uplinkUserData_s
-	add wave -label "Uplink EC"  	            sim:/top_tb/lpgbtfpga_sim_10g24_inst/lpgbtfpga_uplinkEcData_s
-	add wave -label "Uplink IC"     	        sim:/top_tb/lpgbtfpga_sim_10g24_inst/lpgbtfpga_uplinkIcData_s
-
-    #add wave -noupdate -divider -height 20 "LpGBT-FPGA IC"
-    #add wave -label "Tx. LpGBT Register"         sim:/top_tb/icInternalRegister
-	#add wave -label "Tx. Data (Fifo)"            sim:/top_tb/icDataToFifo
-	#add wave -label "Tx. Write (Fifo)"           sim:/top_tb/icWriteInFifo
-    #add wave -label "Rx. Number to be read"      sim:/top_tb/icNbToBeRead
-    #add wave -label "Rx. Empty (Fifo)"           sim:/top_tb/icRxEmpty
-    #add wave -label "Rx. read (Fifo)"            sim:/top_tb/icRdFromFifo
-    #add wave -label "Rx. data (Fifo)"            sim:/top_tb/icDataFromFifo
-
-	#add wave -label "Tx. Send write"             sim:/top_tb/icStartWrite
-	#add wave -label "Tx. Send read"              sim:/top_tb/icStartRead
-
-    #add wave -noupdate -divider -height 20 "LpGBT-FPGA EC"
-    #add wave -label "Tx. Channel"                sim:/top_tb/ecChannel
-    #add wave -label "Tx. Command"                sim:/top_tb/ecCmd
-    #add wave -label "Tx. Data"                   sim:/top_tb/ecData
-    #add wave -label "Tx. Len"                    sim:/top_tb/ecLen
-    #add wave -label "Tx. Transaction ID"         sim:/top_tb/ecTransactionId
-    #add wave -label "Tx. Send command"           sim:/top_tb/ecSendCmd
-    #add wave -label "Tx. Send connect"           sim:/top_tb/ecSendConnectCmd
-    #add wave -label "Tx. Send reset"             sim:/top_tb/ecSendRstCmd
-
-    #add wave -label "Rx. Addr"                   sim:/top_tb/ecRecAddr
-    #add wave -label "Rx. Channel"                sim:/top_tb/ecRecChannel
-    #add wave -label "Rx. Control"                sim:/top_tb/ecRecCtrl
-    #add wave -label "Rx. Data"                   sim:/top_tb/ecRecData
-    #add wave -label "Rx. Error"                  sim:/top_tb/ecRecError
-    #add wave -label "Rx. Flag"                   sim:/top_tb/ecRecFlag
-    #add wave -label "Rx. Len"                    sim:/top_tb/ecRecLen
-    #add wave -label "Rx. Transaction ID"         sim:/top_tb/ecRecTrID
-
-    #add wave -noupdate -divider -height 20 "External control"
-    #add wave -label "EC from SCA"                 sim:/top_tb/lpgbt_model_wrapper_inst/dat_ec_fromsca_s
-    #add wave -label "EC To SCA"                   sim:/top_tb/lpgbt_model_wrapper_inst/dat_ec_tosca_s
+	add wave -label "Uplink user"  	            sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_uplinkUserData_s
+	add wave -label "Uplink EC"  	            sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_uplinkEcData_s
+	add wave -label "Uplink IC"     	        sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_uplinkIcData_s
 
     add wave -noupdate -divider -height 20 "LpGBT Downlink"
     add wave -label "ePort 0"                   sim:/top_tb/dat_eport0_downlink_s
@@ -229,7 +181,7 @@ proc reset_waves {} {
 }
 
 #lpGBT Functions
-proc lpgbt_waitForLock {{timeout 100}} {
+proc lpgbt_waitForLock {{timeout 1000}} {
 
     for {set i 0} {$i < $timeout} {incr i} {
         run 1us
@@ -246,64 +198,50 @@ proc lpgbt_isLocked {} {
     return [exa sim:/top_tb/lpgbt_rdy_s]
 }
 
+proc lpgbt_reset {} {
+
+	force -freeze sim:/top_tb/lpgbt_rstn_s 1 0
+	force -freeze sim:/top_tb/lpgbt_rstn_s 0 50 ns
+	force -freeze sim:/top_tb/lpgbt_rstn_s 1 100 ns
+
+	run 100ns
+
+	return 0
+}
+
 #DOWNLINK Functions
 proc downlink_reset {} {
 
-	force -freeze sim:/top_tb/lpgbtfpga_downlinkrst_s 0 0
-	force -freeze sim:/top_tb/lpgbtfpga_downlinkrst_s 1 50 ns
-	force -freeze sim:/top_tb/lpgbtfpga_downlinkrst_s 0 100 ns
+	force -freeze sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_downlinkrst_s 0 0
+	force -freeze sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_downlinkrst_s 1 50 ns
+	force -freeze sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_downlinkrst_s 0 100 ns
 
 	run 100ns
 
 	return 0
 }
 
+
+
 proc setDownlinkELinks {} {
-    force -freeze sim:/top_tb/lpgbtfpga_sim_10g24_inst/lpgbtfpga_downlinkUserData_s 32'hFFFFFFFF 0
+    force -freeze sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_downlinkUserData_s 32'hFFFFFFFF 0
 }
 
 proc clearDownlinkELinks {} {
-    force -freeze sim:/top_tb/lpgbtfpga_sim_10g24_inst/lpgbtfpga_downlinkUserData_s 32'h00000000 0
+    force -freeze sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_downlinkUserData_s 32'h00000000 0
 }
 
-proc downlink_run {{duration 1us} {errorMask 0x0000000000000000}} {
-    force -freeze sim:/top_tb/lpgbtfpga_sim_10g24_inst/downlinkErrorMaskInject_s 64'h$errorMask 0
-	run $duration
-}
-
-proc downlink_setHeaderError {} {
-    force -freeze sim:/top_tb/lpgbtfpga_sim_10g24_inst/downlink_forceHeaderErr_s 1 0
-    run 1us
-}
-
-proc downlink_clrHeaderError {} {
-    force -freeze sim:/top_tb/lpgbtfpga_sim_10g24_inst/downlink_forceHeaderErr_s 0 0
-    run 1us
-}
 
 #UPLINK functions
-proc uplink_configure {fecmode datarate} {
-
-	force -freeze sim:/top_tb/uplinkSelectFEC_s $fecmode 0
-	force -freeze sim:/top_tb/uplinkSelectDataRate_s $datarate 0
-
-	return 0
-}
-
 proc uplink_reset {} {
 
-	force -freeze sim:/top_tb/lpgbtfpga_uplinkrst_s 0 0
-	force -freeze sim:/top_tb/lpgbtfpga_uplinkrst_s 1 50 ns
-	force -freeze sim:/top_tb/lpgbtfpga_uplinkrst_s 0 100 ns
+	force -freeze sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_uplinkrst_s 0 0
+	force -freeze sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_uplinkrst_s 1 50 ns
+	force -freeze sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_uplinkrst_s 0 100 ns
 
 	run 100ns
 
 	return 0
-}
-
-proc uplink_run {{duration 1us} {errorMask 0}} {
-    force -freeze sim:/top_tb/lpgbtfpga_sim_10g24_inst/uplinkErrorMaskInject_s 256'h$errorMask 0
-	run $duration
 }
 
 proc uplink_waitForLock {{timeout 100}} {
@@ -333,17 +271,9 @@ proc uplink_waitForUnLock {{timeout 30}} {
 }
 
 proc uplink_isLocked {} {
-    return [exa sim:/top_tb/lpgbtfpga_sim_10g24_inst/lpgbtfpga_uplinkrdy_s]
-}
-proc uplink_setHeaderError {} {
-    force -freeze sim:/top_tb/lpgbtfpga_sim_10g24_inst/uplink_forceHeaderErr_s 1 0
-    run 1us
+    return [exa sim:/top_tb/lpgbtfpga_sim_inst/lpgbtfpga_uplinkrdy_s]
 }
 
-proc uplink_clrHeaderError {} {
-    force -freeze sim:/top_tb/lpgbtfpga_sim_10g24_inst/uplink_forceHeaderErr_s 0 0
-    run 1us
-}
 
 proc setUplinkELinks {} {
     force -freeze sim:/top_tb/dat_eport0_uplink_s 1 0

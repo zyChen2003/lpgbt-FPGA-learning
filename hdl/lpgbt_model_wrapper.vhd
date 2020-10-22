@@ -9,19 +9,20 @@ use work.lpgbtfpga_package.all;
 --=================================================================================================--
 
 entity lpgbt_model_wrapper is
+    GENERIC (
+         FEC                              : integer range 0 to 2;                  --! FEC selection can be: FEC5 or FEC12
+         DATARATE                         : integer range 0 to 2 := DATARATE_5G12  --! Datarate selection can be: DATARATE_10G24 or DATARATE_5G12  		
+    );	
     port(
-        -- Clocks
-        clk_refclk_i            : in  std_logic;
-
+        -- Ref clk
+        refclk_i         : in  std_logic; -- In real-life applications, the lpGBT recovers the clock from the incoming serial stream
+                                          -- For simulation purposes, we provide the reference clock here
+		
         -- Reset
         rst_lpgbtrstn_i         : in  std_logic;
 
         -- Status
         stat_lpgbtrdy_o         : out std_logic;
-
-        -- Config
-        FEC_sel_i               : in  std_logic;
-        DataRate_sel_i          : in  std_logic;
 
         -- MGT
         dat_downLinkSerial_i    : in  std_logic;
@@ -779,6 +780,7 @@ architecture behabioral of lpgbt_model_wrapper is
     constant MYID                   : std_logic_vector(31 downto 0) := x"76543210";
 
     -- Signals
+    signal refclk_n                 : std_logic;	
     signal dat_downLinkSerial_n_s   : std_logic;
 
     signal dat_eport0_n_s           : std_logic;
@@ -820,32 +822,26 @@ architecture behabioral of lpgbt_model_wrapper is
 
     signal conf_mode_s              : std_logic_vector(3 downto 0);
 
-    signal clk_refclk_n_s           : std_logic;
-
     signal SLSDA_s                  : std_logic;
     signal SLSCL_s                  : std_logic;
 
     signal dat_ec_tosca_s           : std_logic;
     signal dat_ec_fromsca_s         : std_logic;
 
-    signal rst_lpgbtrstn_inv_s      : std_logic;
     signal clk_eport28_s            : std_logic;
 
 begin                 --========####   Architecture Body   ####========--
 
     -- Mode configuration
-    conf_mode_s              <= LPGBT_5G_FEC12_TRX  when DataRate_sel_i = '0' and FEC_sel_i = '1' else
-                                LPGBT_5G_FEC5_TRX   when DataRate_sel_i = '0' and FEC_sel_i = '0' else
-                                LPGBT_10G_FEC5_TRX  when DataRate_sel_i = '1' and FEC_sel_i = '0' else
+    conf_mode_s              <= LPGBT_5G_FEC12_TRX  when DATARATE = DATARATE_5G12 and FEC = FEC12 else
+                                LPGBT_5G_FEC5_TRX   when DATARATE = DATARATE_5G12 and FEC = FEC5 else
+                                LPGBT_10G_FEC5_TRX  when DATARATE = DATARATE_10G24 and FEC = FEC5 else
                                 LPGBT_10G_FEC12_TRX;
 
     SLSDA_s <= '1';
     SLSCL_s <= '1';
 
-    rst_lpgbtrstn_inv_s      <= not(rst_lpgbtrstn_i);
-
     -- Negative signals association
-    clk_refclk_n_s           <= not(clk_refclk_i);
     dat_downLinkSerial_n_s   <= not(dat_downLinkSerial_i);
 
     dat_eport0_n_s           <= not (dat_eport0_i);
@@ -886,6 +882,8 @@ begin                 --========####   Architecture Body   ####========--
     dat_ec_n_s               <= not (dat_ec_fromsca_s);
 
     clk_eport28_o            <= clk_eport28_s;
+
+refclk_n <= not refclk_i;
 
     LpGBT_Model_inst: lpGBT
         GENERIC MAP(
@@ -1228,10 +1226,10 @@ begin                 --========####   Architecture Body   ####========--
             ADR3                 => '0',
 
             -- lock mode
-            LOCKMODE             => '1',
+            LOCKMODE             => '0',
 
             -- reset (active low)
-            RSTB                 => '1', --rst_lpgbtrstn_i,
+            RSTB                 => rst_lpgbtrstn_i, --'1', --rst_lpgbtrstn_i,
 
             -- reset signal
             RSTOUTB              => open,
@@ -1249,8 +1247,8 @@ begin                 --========####   Architecture Body   ####========--
             PORDIS               => '0',
 
             -- reference clock
-            REFCLKP              => clk_refclk_i,
-            REFCLKN              => clk_refclk_n_s,
+            REFCLKP              => refclk_i,--'0',
+            REFCLKN              => refclk_n,--'0',
 
             -- Test clock (used only for debugging)
             TSTCLKINP            => '1',
@@ -1328,7 +1326,6 @@ begin                 --========####   Architecture Body   ####========--
 
     --clk_eport28_s
     dat_ec_fromsca_s <= '0';
-    --dat_ec_tosca_s
 
 end behabioral;
 --=================================================================================================--

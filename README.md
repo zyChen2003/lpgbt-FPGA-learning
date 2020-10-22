@@ -1,4 +1,4 @@
-# LpGBT-FPGA IP
+# LpGBT-FPGA IP Simulation environment (core version 2.1.0)
 
 The LpGBT ASIC (Low Power GigaBit Transceiver) is a new 65nm-CMOS radiation tolerant serializer/deserializer
 device that can be used on the front-end electronics of the HL-LHC detectors. This component is foreseen to
@@ -26,12 +26,16 @@ to help the user in designing its own system in the most efficient way. **Exampl
 
 ## Repository architecture
 
-* **lpgbt-fpga**: This folder contains the VHDL files that describe the logic of the different modules required to implements the IP (Encoder/Decoder, Scrambler/Descrambler, Gearboxes, Frame aligner)
-* **lpgbt-model**: submodule linked to the lpGBT model repository
-* **gbt-sc**: submodule linked to the GBT-SC IP
-* **mgt**: This folder contains the Mgt module used to serialize/deserialize the data. In the case of the KCU105 design, it contains a GTH Transceiver (Xilinx).
+* **LpGBT-FPGA**: This folder contains the VHDL files that describe the logic of the different modules required to implements the IP (Encoder/Decoder, Scrambler/Descrambler, Gearboxes, Frame aligner)
+* **cdc_user**: This folder contains an example of how to implement a clock-domain-crossing for 40MHz to 320MHz (with clock-enable) for fixed-latency applications. 
+* **Mgt**: This folder contains the Mgt module used to serialize/deserialize the data. In the case of the KCU105 design, it contains a GTH Transceiver (Xilinx).
+* **TCL**: This folder contains the TCL script that defines the procedure to compile and simulate the project
+* **Constraints**: IO and timming constraints
 * **hdl**: VHDL sources of example design's files (LpGBT-FPGA top level, Stimulis, ...).
-* **tcl**: This folder contains the TCL script that defines the procedure to compile and simulate the project
+
+<div style="border: 1px solid #faebcc; background:#fcf8e3; color:#8a6d3b; padding: .75rem 1.25rem; border-radius: .25rem;"><b>Warning:</b> This simulation uses an ideal SerDes to emulate an FPGA MultiGigaBit transceiver which receives a reference clock equal to the upstream line-rate. In real-life applications, the MGT reference clock is 320MHz. In addition, the ideal SerDes does not implement a CDR circuitry.**</div>
+
+<div style="border: 1px solid #faebcc; background:#fcf8e3; color:#8a6d3b; padding: .75rem 1.25rem; border-radius: .25rem;"><b>Warning:</b> This simulation uses the lpGBT in PLL mode so a reference clock is provided. In real-life applications, the lpGBT recovers the clock from the serial stream.**</div>
 
 ## How-to
 
@@ -61,7 +65,11 @@ First step consists in loading the firmware, compiling the sources and starting 
 2. In TCL console, cd to the LpGBT-FPGA folder: "cd C:/git/lpgbt-fpga-simulation/"
 3. Source the TCL script: "source TCL/testbench.tcl"
 4. Compile the project: "compile_project"
-5. Run the simulation: simulate "start"
+5. Run the simulation: simulate 1 2 (obs: the command is simulate FEC DATARATE; FEC 1=FEC5,2=FEC12; DATARATE 1=5G,2=10G)
+6. Reset downlink FPGA: downlink_reset
+7. Reset lpGBT: lpgbt_reset
+8. Reset uplink FPGA: uplink_reset
+9. Run simulation: run 150 us
 ```
 
 ### List of TCL procedures:
@@ -73,21 +81,15 @@ The tcl procedures are divided in 3 parts: lpgbt control, downlink and uplink.
 * **lpgbt_isLocked**: Get lock status of lpGBT.
 
 **Downlink procedures:**
-* **downlink_reset**: Do a downlink reset.
-* **downlink_run {{duration 1us} {errorMask 0x0000000000000000}}**: Run simulation with an error mask to simulate transmission error.
-* **downlink_waitForLock {{timeout 20}}**: Wait for downlink lock until timeout. Return 0 when locked, -1 otherwise.
-* **downlink_isLocked**: Get lock status of downlink path.
-* **downlink_getErrorStatus**: Get error status from downlink pattern checker.
-* **downlink_setHeaderError**: Emulate header error.
-* **downlink_clrHeaderError**: Stop emulating header error.
+* **downlink_reset**: Do a downlink FPGA reset.
+* **setDownlinkELinks**: Set all downlink bits to 1.
+* **clearDownlinkELinks**: Set all downlink bits to 0.
 
 **Uplink procedures:**
 * **uplink_configure {fecmode datarate}**: Configure FEC and Datarate mode
 * **uplink_reset**: Do an uplink reset
-* **uplink_run {{duration 1us} {errorMask 0}}**: Run simulation with an error mask to simulate transmission error
 * **uplink_waitForLock {{timeout 30}}**: Wait for uplink lock until timeout. Return 0 when locked, -1 otherwise.
 * **uplink_waitForUnLock {{timeout 30}}**: Wait for uplink unlock until timeout. Return 0 when unlocked, -1 otherwise.
 * **uplink_isLocked**: Get lock status of uplink path.
-* **uplink_getErrorStatus**: Get error status from uplink pattern checker.
-* **uplink_setHeaderError**: Emulate header error.
-* **uplink_clrHeaderError**: Stop emulating header error.
+* **setUplinkELinks**: Set all uplink bits to 1.
+* **clearUplinkELinks**: Set all downlink bits to 0.

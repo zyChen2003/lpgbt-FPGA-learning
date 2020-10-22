@@ -1,6 +1,6 @@
 -------------------------------------------------------
 --! @file
---! @author Julian Mendez <julian.mendez@cern.ch> (CERN - EP-ESE-BE)
+--! @author Eduardo Mendes <eduardo.brandao.de.souza.mendes@cern.ch> (CERN - EP-ESE-BE)
 --! @version 2.0
 --! @brief Simulation Example design top - Includes lpgbt-fpga and lpgbt-model
 -------------------------------------------------------
@@ -10,41 +10,70 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
+use work.lpgbtfpga_package.all;
+
 --=================================================================================================--
 --#######################################   Entity   ##############################################--
 --=================================================================================================--
 
 entity top_tb is
+  generic (
+       FEC                              : integer range 0 to 2 := FEC5;           --! FEC selection can be: FEC5 or FEC12
+       DATARATE                         : integer range 0 to 2 := DATARATE_10G24  --! Datarate selection can be: DATARATE_10G24 or DATARATE_5G12  		
+  );	
 end top_tb;
 
 --=================================================================================================--
 --####################################   Architecture   ###########################################--
 --=================================================================================================--
 
-architecture behabioral of top_tb is
+architecture behavioral of top_tb is
 
     -- Components declaration
-    COMPONENT lpgbtfpga_sim_10g24
-        PORT (
-            mgtRefClk_i                        : in  std_logic;
-            mgtRx_i                            : in  std_logic;
-            mgtTx_o                            : out std_logic;
-            lpgbtfpga_downlinkrst_i            : in  std_logic;
-            lpgbtfpga_uplinkrst_i              : in  std_logic
+    component lpgbtfpga_sim is
+       GENERIC(
+             FEC                              : integer range 0 to 2;                  --! FEC selection can be: FEC5 or FEC12
+             DATARATE                         : integer range 0 to 2 := DATARATE_5G12  --! Datarate selection can be: DATARATE_10G24 or DATARATE_5G12  		
         );
-    END COMPONENT;
+        port (  
+          
+          --===============--
+          -- Clocks scheme --
+          --===============--       
+          -- MGT(Ideal SerDes) serial clock:
+          ----------------------------
+          -- Comment: * The MGT reference clock frequency must be 10.24GHz for 10G and 5.12GHz for 5G
+    	  -- This is implemented only for simulation purposes, in real-life the SerDes generates this high-speed clock from the reference clock with a PLL
+          MGT_SERCLK                                    : in  std_logic;
+    
+          -- Fabric clock:
+          ----------------     
+          BUNCH_CLOCK                                   : in  std_logic; -- 40 MHz
+          USER_CLOCK                                    : in  std_logic; -- 125 MHz  
+          
+          --==========--
+          -- MGT(GTX) --
+          --==========--
+          -- Serial lanes:
+          ----------------
+          SER_TX                                        : out std_logic;
+          SER_RX                                        : in  std_logic
+    
+       ); 
+    end component lpgbtfpga_sim;
 
     COMPONENT lpgbt_model_wrapper
+        GENERIC (
+             FEC                              : integer range 0 to 2;                  --! FEC selection can be: FEC5 or FEC12
+             DATARATE                         : integer range 0 to 2 := DATARATE_5G12  --! Datarate selection can be: DATARATE_10G24 or DATARATE_5G12  		
+        );	
         PORT (
-            -- Clocks
-            clk_refclk_i            : in  std_logic;
+            -- Ref clk
+            refclk_i         : in  std_logic; -- In real-life applications, the lpGBT recovers the clock from the incoming serial stream
+                                              -- For simulation purposes, we provide the reference clock here
 
             -- Reset
             rst_lpgbtrstn_i         : in  std_logic;
-
-            -- Config
-            FEC_sel_i               : in  std_logic;
-            DataRate_sel_i          : in  std_logic;
 
             -- Status
             stat_lpgbtrdy_o         : out std_logic;
@@ -177,194 +206,149 @@ architecture behabioral of top_tb is
         );
     END COMPONENT;
 
-    COMPONENT clockemul_top
-       PORT (
-            -- Clocks
-            clk_40MHz_o                      : out std_logic;
+  -- Clocks:
+  constant c_REFERENCE_PERIOD   : time := 97.65625 ps ; -- 10.24GHz                            
+  constant c_SYS_CLOCK_PERIOD   : time := 8 ns;         -- 125MHz
 
-            -- MGT
-            clk_mgtSerial_o                  : out std_logic
-       );
-    END COMPONENT;
+  signal clk_mgtser                           : std_logic := '0';
+  signal clk_bunch_clock                      : std_logic := '0';
+  signal clk_125                              : std_logic := '0';
 
-
-
-    -- Signals:
-
-        -- Config
-        signal uplinkSelectDataRate_s             : std_logic := '0';
-        signal uplinkSelectFEC_s                  : std_logic := '0';
-
-        -- Clocks:
-        signal clk_mgtSerial_s                    : std_logic;
-        signal clk_lpgbtRefClk_s                  : std_logic := '0';
-
-        -- LpGBT-FPGA
-        signal lpgbtfpga_downlinkrst_s            : std_logic := '1';
-        signal lpgbtfpga_downlinkrdy_s            : std_logic;
-        signal lpgbtfpga_uplinkrst_s              : std_logic := '1';
-        signal lpgbtfpga_uplinkrdy_s              : std_logic;
-
-        signal rxPMAInitVal_s                     : std_logic_vector(7 downto 0);
-
-        signal lpgbtfpga_downlinkUserData_s       : std_logic_vector(31 downto 0);
-        signal lpgbtfpga_downlinkEcData_s         : std_logic_vector(1 downto 0);
-        signal lpgbtfpga_downlinkIcData_s         : std_logic_vector(1 downto 0);
-
-        signal lpgbtfpga_uplinkUserData_s         : std_logic_vector(229 downto 0);
-        signal lpgbtfpga_uplinkEcData_s           : std_logic_vector(1 downto 0);
-        signal lpgbtfpga_uplinkIcData_s           : std_logic_vector(1 downto 0);
-
-        signal lpgbtfpga_mgttxclk_s               : std_logic;
-        signal lpgbtfgpa_txclken_s                : std_logic;
-
-        signal lpgbtfpga_uplinkclk_s              : std_logic;
-        signal lpgbtfpga_uplinkclken_s            : std_logic;
-
-        signal uplinkErrorMaskInject_s            : std_logic_vector(255 downto 0) := (others => '0');
-        signal downlinkErrorMaskInject_s          : std_logic_vector(63 downto 0)  := (others => '0');
-        signal downlink_forceHeaderErr_s          : std_logic := '0';
-        signal uplink_forceHeaderErr_s            : std_logic := '0';
-
-        -- LpGBT-Emul
-        signal lpgbt_rstn_s                       : std_logic := '0';
-        signal lpgbt_rdy_s                        : std_logic;
-
-        signal dat_eport0_uplink_s                  : std_logic := '1';
-        signal dat_eport1_uplink_s                  : std_logic := '1';
-        signal dat_eport2_uplink_s                  : std_logic := '1';
-        signal dat_eport3_uplink_s                  : std_logic := '1';
-        signal dat_eport10_uplink_s                 : std_logic := '1';
-        signal dat_eport11_uplink_s                 : std_logic := '1';
-        signal dat_eport12_uplink_s                 : std_logic := '1';
-        signal dat_eport13_uplink_s                 : std_logic := '1';
-        signal dat_eport20_uplink_s                 : std_logic := '1';
-        signal dat_eport21_uplink_s                 : std_logic := '1';
-        signal dat_eport22_uplink_s                 : std_logic := '1';
-        signal dat_eport23_uplink_s                 : std_logic := '1';
-        signal dat_eport30_uplink_s                 : std_logic := '1';
-        signal dat_eport31_uplink_s                 : std_logic := '1';
-        signal dat_eport32_uplink_s                 : std_logic := '1';
-        signal dat_eport33_uplink_s                 : std_logic := '1';
-        signal dat_eport40_uplink_s                 : std_logic := '1';
-        signal dat_eport41_uplink_s                 : std_logic := '1';
-        signal dat_eport42_uplink_s                 : std_logic := '1';
-        signal dat_eport43_uplink_s                 : std_logic := '1';
-        signal dat_eport50_uplink_s                 : std_logic := '1';
-        signal dat_eport51_uplink_s                 : std_logic := '1';
-        signal dat_eport52_uplink_s                 : std_logic := '1';
-        signal dat_eport53_uplink_s                 : std_logic := '1';
-        signal dat_eport60_uplink_s                 : std_logic := '1';
-        signal dat_eport61_uplink_s                 : std_logic := '1';
-        signal dat_eport62_uplink_s                 : std_logic := '1';
-        signal dat_eport63_uplink_s                 : std_logic := '1';
-
-        signal dat_eport0_downlink_s                : std_logic;
-        signal dat_eport1_downlink_s                : std_logic;
-        signal dat_eport2_downlink_s                : std_logic;
-        signal dat_eport3_downlink_s                : std_logic;
-        signal dat_eport10_downlink_s               : std_logic;
-        signal dat_eport11_downlink_s               : std_logic;
-        signal dat_eport12_downlink_s               : std_logic;
-        signal dat_eport13_downlink_s               : std_logic;
-        signal dat_eport20_downlink_s               : std_logic;
-        signal dat_eport21_downlink_s               : std_logic;
-        signal dat_eport22_downlink_s               : std_logic;
-        signal dat_eport23_downlink_s               : std_logic;
-        signal dat_eport30_downlink_s               : std_logic;
-        signal dat_eport31_downlink_s               : std_logic;
-        signal dat_eport32_downlink_s               : std_logic;
-        signal dat_eport33_downlink_s               : std_logic;
-
-        -- Serial
-        signal downlinkSerial_s                   : std_logic;
-        signal uplinkSerial_s                     : std_logic;
-
-        -- Internal Control
-        signal icInternalRegister             : std_logic_vector(15 downto 0);
-        signal icNbToBeRead                   : std_logic_vector(15 downto 0);
-        signal icWriteInFifo                  : std_logic;
-        signal icDataToFifo                   : std_logic_vector(7 downto 0);
-        signal icRdFromFifo                   : std_logic;
-        signal icDataFromFifo                 : std_logic_vector(7 downto 0);
-        signal icStartWrite                   : std_logic;
-        signal icStartRead                    : std_logic;
-        signal icReady                        : std_logic;
-        signal icRxEmpty                      : std_logic;
-        signal icRdGbtxAddr                   : std_logic_vector(7 downto 0);
-        signal icRdInternalRegister           : std_logic_vector(15 downto 0);
-        signal icRdWordCount                  : std_logic_vector(15 downto 0);
-
-        -- External Control
-        signal ecSendRstCmd                   : std_logic;
-        signal ecSendConnectCmd               : std_logic;
-        signal ecSendCmd                      : std_logic;
-        signal ecTransactionId                : std_logic_vector(7 downto 0);
-        signal ecChannel                      : std_logic_vector(7 downto 0);
-        signal ecLen                          : std_logic_vector(7 downto 0);
-        signal ecCmd                          : std_logic_vector(7 downto 0);
-        signal ecData                         : std_logic_vector(31 downto 0);
-        signal ecRecFlag                      : std_logic;
-        signal ecRecAddr                      : std_logic_vector(7 downto 0);
-        signal ecRecCtrl                      : std_logic_vector(7 downto 0);
-        signal ecRecTrID                      : std_logic_vector(7 downto 0);
-        signal ecRecChannel                   : std_logic_vector(7 downto 0);
-        signal ecRecLen                       : std_logic_vector(7 downto 0);
-        signal ecRecError                     : std_logic_vector(7 downto 0);
-        signal ecRecData                      : std_logic_vector(31 downto 0);
-
-        signal ecReset                        : std_logic := '1';
+  -- LpGBT-Model
+  signal lpgbt_rstn_s                         : std_logic := '0';
+  signal lpgbt_rdy_s                          : std_logic;
+  signal dat_eport0_uplink_s                  : std_logic := '1';
+  signal dat_eport1_uplink_s                  : std_logic := '1';
+  signal dat_eport2_uplink_s                  : std_logic := '1';
+  signal dat_eport3_uplink_s                  : std_logic := '1';
+  signal dat_eport10_uplink_s                 : std_logic := '1';
+  signal dat_eport11_uplink_s                 : std_logic := '1';
+  signal dat_eport12_uplink_s                 : std_logic := '1';
+  signal dat_eport13_uplink_s                 : std_logic := '1';
+  signal dat_eport20_uplink_s                 : std_logic := '1';
+  signal dat_eport21_uplink_s                 : std_logic := '1';
+  signal dat_eport22_uplink_s                 : std_logic := '1';
+  signal dat_eport23_uplink_s                 : std_logic := '1';
+  signal dat_eport30_uplink_s                 : std_logic := '1';
+  signal dat_eport31_uplink_s                 : std_logic := '1';
+  signal dat_eport32_uplink_s                 : std_logic := '1';
+  signal dat_eport33_uplink_s                 : std_logic := '1';
+  signal dat_eport40_uplink_s                 : std_logic := '1';
+  signal dat_eport41_uplink_s                 : std_logic := '1';
+  signal dat_eport42_uplink_s                 : std_logic := '1';
+  signal dat_eport43_uplink_s                 : std_logic := '1';
+  signal dat_eport50_uplink_s                 : std_logic := '1';
+  signal dat_eport51_uplink_s                 : std_logic := '1';
+  signal dat_eport52_uplink_s                 : std_logic := '1';
+  signal dat_eport53_uplink_s                 : std_logic := '1';
+  signal dat_eport60_uplink_s                 : std_logic := '1';
+  signal dat_eport61_uplink_s                 : std_logic := '1';
+  signal dat_eport62_uplink_s                 : std_logic := '1';
+  signal dat_eport63_uplink_s                 : std_logic := '1';
+  
+  signal dat_eport0_downlink_s                : std_logic;
+  signal dat_eport1_downlink_s                : std_logic;
+  signal dat_eport2_downlink_s                : std_logic;
+  signal dat_eport3_downlink_s                : std_logic;
+  signal dat_eport10_downlink_s               : std_logic;
+  signal dat_eport11_downlink_s               : std_logic;
+  signal dat_eport12_downlink_s               : std_logic;
+  signal dat_eport13_downlink_s               : std_logic;
+  signal dat_eport20_downlink_s               : std_logic;
+  signal dat_eport21_downlink_s               : std_logic;
+  signal dat_eport22_downlink_s               : std_logic;
+  signal dat_eport23_downlink_s               : std_logic;
+  signal dat_eport30_downlink_s               : std_logic;
+  signal dat_eport31_downlink_s               : std_logic;
+  signal dat_eport32_downlink_s               : std_logic;
+  signal dat_eport33_downlink_s               : std_logic;
+  
+  -- Serial
+  signal downlinkSerial                       : std_logic;
+  signal uplinkSerial                         : std_logic;
 
 begin                 --========####   Architecture Body   ####========--
 
-    -- Reset controll
-    lpgbtfpga_downlinkrst_s  <= '0' after 50ns;
-    lpgbt_rstn_s             <= '1' after 50ns;
-    lpgbtfpga_uplinkrst_s    <= '0' after 50ns;
-
-    ecReset                  <= not(lpgbtfpga_uplinkrdy_s);
-
     -- Clocks
-    clockgen_inst: clockemul_top
-       port map(
-            -- Clocks
-            clk_40MHz_o                    => clk_lpgbtRefClk_s,
+    p_sys_clock : process
+    begin
+      clk_125 <= '0';
+      wait for c_SYS_CLOCK_PERIOD/2;
+      clk_125 <= '1';
+      wait for c_SYS_CLOCK_PERIOD/2;
+    end process;
+	   
+    p_serial_clock : process
+    begin
+      clk_mgtser <= '0';
+      wait for c_REFERENCE_PERIOD*(3-DATARATE)/2;
+      clk_mgtser <= '1';
+      wait for c_REFERENCE_PERIOD*(3-DATARATE)/2;
+    end process;
 
-            -- MGT
-            clk_mgtSerial_o                => clk_mgtSerial_s
-       );
-
-    -- lpgbt-fpga
-    lpgbtfpga_sim_10g24_inst: lpgbtfpga_sim_10g24
-        port map (
-            mgtRefClk_i                   => clk_mgtSerial_s,
-            mgtRx_i                       => uplinkSerial_s,
-            mgtTx_o                       => downlinkSerial_s,
-
-            lpgbtfpga_downlinkrst_i       => lpgbtfpga_downlinkrst_s,
-            lpgbtfpga_uplinkrst_i         => lpgbtfpga_uplinkrst_s
-        );
-
+    p_bunch_clock : process
+    begin
+      for i in 0 to 128*DATARATE/2-1 loop	
+        wait until rising_edge(clk_mgtser);
+        clk_bunch_clock <= '0';
+      end loop;
+      for i in 0 to 128*DATARATE/2-1 loop	
+        wait until rising_edge(clk_mgtser);	
+        clk_bunch_clock <= '1';
+      end loop;
+    end process;
+	
+    -- Components declaration
+    lpgbtfpga_sim_inst : lpgbtfpga_sim
+        generic map (
+             FEC      => FEC,
+             DATARATE => DATARATE	
+        )
+        port map(  
+          
+          --===============--
+          -- Clocks scheme --
+          --===============--       
+          -- MGT(Ideal SerDes) reference clock:
+          ----------------------------
+          -- Comment: * The MGT reference clock frequency must be 10.24GHz for 10G and 5.12GHz for 5G
+    	  -- This is implemented only for simulation purposes, in real-life the SerDes generates this high-speed clock from the reference clock with a PLL
+          MGT_SERCLK                                    => clk_mgtser,
+    
+          -- Fabric clock:
+          ----------------     
+          BUNCH_CLOCK                                   => clk_bunch_clock,
+          USER_CLOCK                                    => clk_125,
+          
+          --==========--
+          -- MGT(GTX) --
+          --==========--
+          -- Serial lanes:
+          ----------------
+          SER_TX                                        => downlinkSerial,
+          SER_RX                                        => uplinkSerial
+    
+       ); 
 
     -- LpGBT Model
     lpgbt_model_wrapper_inst: lpgbt_model_wrapper
+        generic map (
+             FEC      => FEC,
+             DATARATE => DATARATE	
+        )	
         port map(
-            -- Clocks
-            clk_refclk_i            => '0',-- In transceiver mode, the lpGBT does not need a reference clock
-                                           -- Timing will be recovered from the serial stream
+            -- Ref clk
+            refclk_i                => clk_bunch_clock,
+		
             -- Reset
             rst_lpgbtrstn_i         => lpgbt_rstn_s,
-
-            -- Config
-            FEC_sel_i               => uplinkSelectFEC_s,
-            DataRate_sel_i          => uplinkSelectDataRate_s,
 
             -- Status
             stat_lpgbtrdy_o         => lpgbt_rdy_s,
 
             -- MGT
-            dat_downLinkSerial_i    => downlinkSerial_s,
-            dat_upLinkSerial_o      => uplinkSerial_s,
+            dat_downLinkSerial_i    => downlinkSerial,
+            dat_upLinkSerial_o      => uplinkSerial,
 
             -- eClocks
             clk_eport0_o            => open,
@@ -489,7 +473,7 @@ begin                 --========####   Architecture Body   ####========--
             dat_gpio15_io           => open
         );
 
-end behabioral;
+end behavioral;
 --=================================================================================================--
 --#################################################################################################--
 --=================================================================================================--

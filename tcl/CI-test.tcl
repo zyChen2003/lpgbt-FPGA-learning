@@ -1,15 +1,16 @@
 source TCL/testbench.tcl
 
-simulate "start"
+simulate 1 2
 
 #Disable NUMERIC_STD.TO_UNSIGNED warnings (known warning from the data pattern generator)
 set StdArithNoWarnings 1
 set StdNumNoWarnings 1
 set NumericStdNoWarnings 1
 
-uplink_configure 0 1
 downlink_reset
+lpgbt_reset
 uplink_reset
+run 150 us
 
 if {[lpgbt_waitForLock] != 0} {
   puts "Error: lpGBT is not locked"

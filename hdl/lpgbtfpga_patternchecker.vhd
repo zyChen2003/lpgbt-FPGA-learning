@@ -1,6 +1,9 @@
 -- IEEE VHDL standard library:
 library ieee;
 use ieee.std_logic_1164.all;
+
+library ieee;
+use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.bus_multiplexer_pkg.all;
 
@@ -107,7 +110,7 @@ begin
                 reset320_s <= rst_dst_s;
             end if;
     end process;
-
+    
     elink_1g28_s(0)     <= userDataUpLink_i(31 downto 0);
     elink_1g28_s(1)     <= userDataUpLink_i(63 downto 32);
     elink_1g28_s(2)     <= userDataUpLink_i(95 downto 64);
