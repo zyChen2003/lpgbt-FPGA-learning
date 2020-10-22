@@ -76,7 +76,7 @@ First step consists in loading the firmware, compiling the sources and starting 
 
 The expected waveforms are shown in the picture below:
 
-![Example](img/simulaton_example.png)
+![Example](img/simulation_example.png)
 
 ### List of TCL procedures:
 
