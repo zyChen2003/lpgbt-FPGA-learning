@@ -54,7 +54,7 @@ Before running the tcl scripts, the lpgbt_model and lpgbt-fpga submodules have t
 
 ## Simulation testbench
 
-<img src='https://gitlab.cern.ch/gbt-fpga/lpgbt-fpga-simulation/img/simulation_top.png' />
+<img src='https://gitlab.cern.ch/gbt-fpga/lpgbt-fpga-simulation/-/blob/master/img/simulation_top.png' />
 
 The `tcl/testbench.tcl` script expose different functions allowing to run the simulation and play with the system. To play with the system, this script forces internal signals of the simulation, therefore, it is necessary that the simulation is not optimized.
 
@@ -76,7 +76,7 @@ First step consists in loading the firmware, compiling the sources and starting 
 
 The expected waveforms are shown in the picture below:
 
-<img src='https://gitlab.cern.ch/gbt-fpga/lpgbt-fpga-simulation/img/simulation_example.png' />
+<img src='https://gitlab.cern.ch/gbt-fpga/lpgbt-fpga-simulation/-/blob/master/img/simulation_example.png' />
 
 ### List of TCL procedures:
 
