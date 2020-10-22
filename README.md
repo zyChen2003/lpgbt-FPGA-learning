@@ -77,6 +77,7 @@ First step consists in loading the firmware, compiling the sources and starting 
 The tcl procedures are divided in 3 parts: lpgbt control, downlink and uplink.
 
 **lpGBT procedures:**
+* **lpgbt_reset**: Reset lpGBT.
 * **lpgbt_waitForLock**: Wait for lpgbt lock until timeout. Return 0 when locked, -1 otherwise.
 * **lpgbt_isLocked**: Get lock status of lpGBT.
 
