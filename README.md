@@ -93,7 +93,6 @@ The tcl procedures are divided in 3 parts: lpgbt control, downlink and uplink.
 * **clearDownlinkELinks**: Set all downlink bits to 0.
 
 **Uplink procedures:**
-* **uplink_configure {fecmode datarate}**: Configure FEC and Datarate mode
 * **uplink_reset**: Do an uplink reset
 * **uplink_waitForLock {{timeout 30}}**: Wait for uplink lock until timeout. Return 0 when locked, -1 otherwise.
 * **uplink_waitForUnLock {{timeout 30}}**: Wait for uplink unlock until timeout. Return 0 when unlocked, -1 otherwise.
