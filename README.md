@@ -54,9 +54,11 @@ Before running the tcl scripts, the lpgbt_model and lpgbt-fpga submodules have t
 
 ## Simulation testbench
 
-The `tcl/testbench.tcl` script expose different functions allowing to run the simulation and play with the system.
+<img src='https://gitlab.cern.ch/gbt-fpga/lpgbt-fpga-simulation/img/simulation_top.png' />
 
-### How to run the simulatioin
+The `tcl/testbench.tcl` script expose different functions allowing to run the simulation and play with the system. To play with the system, this script forces internal signals of the simulation, therefore, it is necessary that the simulation is not optimized.
+
+### How to run the simulation
 
 First step consists in loading the firmware, compiling the sources and starting the simulation.
 
@@ -71,6 +73,10 @@ First step consists in loading the firmware, compiling the sources and starting 
 8. Reset uplink FPGA: uplink_reset
 9. Run simulation: run 150 us
 ```
+
+The expected waveforms are shown in the picture below:
+
+<img src='https://gitlab.cern.ch/gbt-fpga/lpgbt-fpga-simulation/img/simulation_example.png' />
 
 ### List of TCL procedures:
 
