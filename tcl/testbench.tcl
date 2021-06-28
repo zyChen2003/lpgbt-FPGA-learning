@@ -1,7 +1,8 @@
 proc compile_project {} {
 
 	set library_file_list {
-		work {	lpgbt_model/rtl/questa/lpGBT.svp
+		work {	lpgbt_model/rtl/questa/lpGBT.svp	
+                hdl/lpGBT_model.v		
                 lpgbt-fpga/lpgbtfpga_package.vhd
                 lpgbt-fpga/downlink/rs_encoder_N7K5.vhd
                 lpgbt-fpga/downlink/lpgbtfpga_txgearbox.vhd
@@ -67,7 +68,7 @@ proc compile_project {} {
 }
 
 proc simulate {fec datarate} {
-    eval vsim -voptargs=+acc=lprn work.top_tb -gFEC=$fec -gDATARATE=$datarate -t 1ps
+    eval vsim -voptargs=+acc=lprn work.top_tb -gFEC=$fec -gDATARATE=$datarate -t 1ps -suppress vopt-7063
     reset_waves
 }
 

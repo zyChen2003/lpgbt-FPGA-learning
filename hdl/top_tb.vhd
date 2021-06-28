@@ -244,7 +244,7 @@ architecture behavioral of top_tb is
   signal dat_eport60_uplink_s                 : std_logic := '1';
   signal dat_eport61_uplink_s                 : std_logic := '1';
   signal dat_eport62_uplink_s                 : std_logic := '1';
-  signal dat_eport63_uplink_s                 : std_logic := '1';
+  signal dat_eport63_uplink_s                 : std_logic := '0';
   
   signal dat_eport0_downlink_s                : std_logic;
   signal dat_eport1_downlink_s                : std_logic;

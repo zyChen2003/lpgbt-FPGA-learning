@@ -158,249 +158,7 @@ end lpgbt_model_wrapper;
 
 architecture behabioral of lpgbt_model_wrapper is
 
-    COMPONENT lpGBT
-        GENERIC(
-            FUSE0x00_CHIPID0                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x01_CHIPID1                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x02_CHIPID2                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x03_CHIPID3                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x04_USERID0                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x05_USERID1                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x06_USERID2                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x07_USERID3                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x08_DACCAL0                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x09_DACCAL1                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x0A_DACCAL2                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x0B_ADCCAL0                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x0C_ADCCAL1                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x0D_ADCCAL2                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x0E_ADCCAL3                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x0F_ADCCAL4                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x10_ADCCAL5                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x11_ADCCAL6                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x12_ADCCAL7                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x13_ADCCAL8                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x14_ADCCAL9                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x15_ADCCAL10                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x16_ADCCAL11                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x17_ADCCAL12                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x18_ADCCAL13                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x19_ADCCAL14                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x1A_TEMPCALH                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x1B_TEMPCALL                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x1C_VREFCNTR                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x1D_CURDACCALH                         : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x1E_CURDACCALL                         : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x1F_RESERVED0                          : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x20_CLKGCONFIG0                        : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x21_CLKGCONFIG1                        : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x22_CLKGPLLRES                         : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x23_CLKGPLLINTCUR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x24_CLKGPLLPROPCUR                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x25_CLKGCDRPROPCUR                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x26_CLKGCDRINTCUR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x27_CLKGCDRFFPROPCUR                   : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x28_CLKGFLLINTCUR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x29_CLKGFFCAP                          : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x2A_CLKGCNTOVERRIDE                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x2B_CLKGOVERRIDECAPBANK                : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x2C_CLKGWAITTIME                       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x2D_CLKGLFCONFIG0                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x2E_CLKGLFCONFIG1                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x2F_FAMAXHEADERFOUNDCOUNT              : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x30_FAMAXHEADERFOUNDCOUNTAFTERNF       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x31_FAMAXHEADERNOTFOUNDCOUNT           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x32_FAFAMAXSKIPCYCLECOUNTAFTERNF       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x33_PSDLLCONFIG                        : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x34_EPRXDLLCONFIG                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x35_FORCEENABLE                        : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x36_CHIPADR                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x37_EQCONFIG                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x38_EQRES                              : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x39_LDCONFIGH                          : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x3A_LDCONFIGL                          : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x3B_REFCLK                             : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x3C_SCCONFIG                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x3D_RESETCONFIG                        : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x3E_PGCONFIG                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x3F_I2CMTRANSCONFIG                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x40_I2CMTRANSADDRESS                   : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x41_I2CMTRANSCTRL                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x42_I2CMTRANSDATA0                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x43_I2CMTRANSDATA1                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x44_I2CMTRANSDATA2                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x45_I2CMTRANSDATA3                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x46_I2CMTRANSDATA4                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x47_I2CMTRANSDATA5                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x48_I2CMTRANSDATA6                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x49_I2CMTRANSDATA7                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x4A_I2CMTRANSDATA8                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x4B_I2CMTRANSDATA9                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x4C_I2CMTRANSDATA10                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x4D_I2CMTRANSDATA11                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x4E_I2CMTRANSDATA12                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x4F_I2CMTRANSDATA13                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x50_I2CMTRANSDATA14                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x51_I2CMTRANSDATA15                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x52_PIODIRH                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x53_PIODIRL                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x54_PIOOUTH                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x55_PIOOUTL                            : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x56_PIOPULLENAH                        : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x57_PIOPULLENAL                        : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x58_PIOUPDOWNH                         : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x59_PIOUPDOWNL                         : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x5A_PIODRIVESTRENGTHH                  : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x5B_PIODRIVESTRENGTHL                  : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x5C_PS0CONFIG                          : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x5D_PS0DELAY                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x5E_PS0OUTDRIVER                       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x5F_PS1CONFIG                          : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x60_PS1DELAY                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x61_PS1OUTDRIVER                       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x62_PS2CONFIG                          : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x63_PS2DELAY                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x64_PS2OUTDRIVER                       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x65_PS3CONFIG                          : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x66_PS3DELAY                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x67_PS3OUTDRIVER                       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x68_DACCONFIGH                         : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x69_DACCONFIGL                         : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x6A_CURDACVALUE                        : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x6B_CURDACCHN                          : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x6C_EPCLK0CHNCNTRH                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x6D_EPCLK0CHNCNTRL                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x6E_EPCLK1CHNCNTRH                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x6F_EPCLK1CHNCNTRL                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x70_EPCLK2CHNCNTRH                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x71_EPCLK2CHNCNTRL                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x72_EPCLK3CHNCNTRH                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x73_EPCLK3CHNCNTRL                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x74_EPCLK4CHNCNTRH                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x75_EPCLK4CHNCNTRL                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x76_EPCLK5CHNCNTRH                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x77_EPCLK5CHNCNTRL                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x78_EPCLK6CHNCNTRH                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x79_EPCLK6CHNCNTRL                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x7A_EPCLK7CHNCNTRH                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x7B_EPCLK7CHNCNTRL                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x7C_EPCLK8CHNCNTRH                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x7D_EPCLK8CHNCNTRL                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x7E_EPCLK9CHNCNTRH                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x7F_EPCLK9CHNCNTRL                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x80_EPCLK10CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x81_EPCLK10CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x82_EPCLK11CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x83_EPCLK11CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x84_EPCLK12CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x85_EPCLK12CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x86_EPCLK13CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x87_EPCLK13CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x88_EPCLK14CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x89_EPCLK14CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x8A_EPCLK15CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x8B_EPCLK15CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x8C_EPCLK16CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x8D_EPCLK16CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x8E_EPCLK17CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x8F_EPCLK17CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x90_EPCLK18CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x91_EPCLK18CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x92_EPCLK19CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x93_EPCLK19CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x94_EPCLK20CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x95_EPCLK20CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x96_EPCLK21CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x97_EPCLK21CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x98_EPCLK22CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x99_EPCLK22CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x9A_EPCLK23CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x9B_EPCLK23CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x9C_EPCLK24CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x9D_EPCLK24CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x9E_EPCLK25CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0x9F_EPCLK25CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xA0_EPCLK26CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xA1_EPCLK26CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xA2_EPCLK27CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xA3_EPCLK27CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xA4_EPCLK28CHNCNTRH                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xA5_EPCLK28CHNCNTRL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xA6_RESERVED1                          : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xA7_EPTXDATARATE                       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xA8_EPTXCONTROL                        : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xA9_EPTX10ENABLE                       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xAA_EPTX32ENABLE                       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xAB_EPTXECCHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xAC_EPTX00CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xAD_EPTX01CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xAE_EPTX02CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xAF_EPTX03CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xB0_EPTX10CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xB1_EPTX11CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xB2_EPTX12CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xB3_EPTX13CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xB4_EPTX20CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xB5_EPTX21CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xB6_EPTX22CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xB7_EPTX23CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xB8_EPTX30CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xB9_EPTX31CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xBA_EPTX32CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xBB_EPTX33CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xBC_EPTX01_00CHNCNTR                   : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xBD_EPTX03_02CHNCNTR                   : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xBE_EPTX11_10CHNCNTR                   : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xBF_EPTX13_12CHNCNTR                   : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xC0_EPTX21_20CHNCNTR                   : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xC1_EPTX23_22CHNCNTR                   : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xC2_EPTX31_30CHNCNTR                   : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xC3_EPTX33_32CHNCNTR                   : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xC4_EPRX0CONTROL                       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xC5_EPRX1CONTROL                       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xC6_EPRX2CONTROL                       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xC7_EPRX3CONTROL                       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xC8_EPRX4CONTROL                       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xC9_EPRX5CONTROL                       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xCA_EPRX6CONTROL                       : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xCB_EPRXECCONTROL                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xCC_EPRX00CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xCD_EPRX01CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xCE_EPRX02CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xCF_EPRX03CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xD0_EPRX10CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xD1_EPRX11CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xD2_EPRX12CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xD3_EPRX13CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xD4_EPRX20CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xD5_EPRX21CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xD6_EPRX22CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xD7_EPRX23CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xD8_EPRX30CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xD9_EPRX31CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xDA_EPRX32CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xDB_EPRX33CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xDC_EPRX40CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xDD_EPRX41CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xDE_EPRX42CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xDF_EPRX43CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xE0_EPRX50CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xE1_EPRX51CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xE2_EPRX52CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xE3_EPRX53CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xE4_EPRX60CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xE5_EPRX61CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xE6_EPRX62CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xE7_EPRX63CHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xE8_EPRXECCHNCNTR                      : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xE9_EPRXEQ10CONTROL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xEA_EPRXEQ32CONTROL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xEB_EPRXEQ54CONTROL                    : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xEC_EPRXEQ6CONTROL                     : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xED_POWERUP0                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xEE_POWERUP1                           : std_logic_vector(7 downto 0) := x"00";
-            FUSE0xEF_POWERUP2                           : std_logic_vector(7 downto 0) := x"00"
-        );
+    COMPONENT lpGBT_model
         PORT (
             -- CORE and IO power supply
             GND                  : in  std_logic;
@@ -681,17 +439,17 @@ architecture behabioral of lpgbt_model_wrapper is
             REFCLKN              : in  std_logic;
 
             -- Test clock (used only for debugging)
-            TSTCLKINP            : in  std_logic;
-            TSTCLKINN            : in  std_logic;
+            --TSTCLKINP            : in  std_logic;
+            --TSTCLKINN            : in  std_logic;
 
             -- Bypass VCO and use test clock (TSTCLKIN) instead
-            VCOBYPASS            : in  std_logic;
+            --VCOBYPASS            : in  std_logic;
 
             -- State override for the power up state machine
-            STATEOVRD            : in  std_logic;
+            --STATEOVRD            : in  std_logic;
 
             -- Selects configuration interface (0=SerialControll1=Slave I2C)
-            SC_I2C               : in  std_logic;
+            --SC_I2C               : in  std_logic;
 
             -- Test outputs (0-3 CMOS 4-5 differential)
             TSTOUT0              : out std_logic;
@@ -775,9 +533,6 @@ architecture behabioral of lpgbt_model_wrapper is
     constant LPGBT_10G_FEC12_TX     : std_logic_vector(3 downto 0) := "1101";
     constant LPGBT_10G_FEC12_RX     : std_logic_vector(3 downto 0) := "1110";
     constant LPGBT_10G_FEC12_TRX    : std_logic_vector(3 downto 0) := "1111";
-
-    -- lpGBT ID
-    constant MYID                   : std_logic_vector(31 downto 0) := x"76543210";
 
     -- Signals
     signal refclk_n                 : std_logic;	
@@ -885,92 +640,7 @@ begin                 --========####   Architecture Body   ####========--
 
 refclk_n <= not refclk_i;
 
-    LpGBT_Model_inst: lpGBT
-        GENERIC MAP(
-            FUSE0x00_CHIPID0          => x"10",
-            FUSE0x01_CHIPID1          => x"32",
-            FUSE0x02_CHIPID2          => x"54",
-            FUSE0x03_CHIPID3          => x"76",
-            FUSE0x20_CLKGCONFIG0      => x"88",
-            FUSE0x21_CLKGCONFIG1      => x"24",
-            FUSE0x23_CLKGPLLINTCUR    => x"55",
-            FUSE0x24_CLKGPLLPROPCUR   => x"55",
-            FUSE0x22_CLKGPLLRES       => x"44",
-            FUSE0x29_CLKGFFCAP        => x"36",
-            FUSE0x26_CLKGCDRINTCUR    => x"55",
-            FUSE0x28_CLKGFLLINTCUR    => x"0f",
-            FUSE0x25_CLKGCDRPROPCUR   => x"55",
-            FUSE0x27_CLKGCDRFFPROPCUR => x"55",
-            FUSE0x2D_CLKGLFCONFIG0    => x"89",
-            FUSE0x2E_CLKGLFCONFIG1    => x"99",
-            FUSE0x2C_CLKGWAITTIME     => x"aa",
-            FUSE0x6C_EPCLK0CHNCNTRH   => x"0b",
-            FUSE0x6E_EPCLK1CHNCNTRH   => x"0b",
-            FUSE0x70_EPCLK2CHNCNTRH   => x"0b",
-            FUSE0x72_EPCLK3CHNCNTRH   => x"0b",
-            FUSE0x74_EPCLK4CHNCNTRH   => x"0b",
-            FUSE0x76_EPCLK5CHNCNTRH   => x"0b",
-            FUSE0x78_EPCLK6CHNCNTRH   => x"0b",
-            FUSE0x7A_EPCLK7CHNCNTRH   => x"0b",
-            FUSE0x7C_EPCLK8CHNCNTRH   => x"0b",
-            FUSE0x7E_EPCLK9CHNCNTRH   => x"0b",
-            FUSE0x80_EPCLK10CHNCNTRH  => x"0b",
-            FUSE0x82_EPCLK11CHNCNTRH  => x"0b",
-            FUSE0x84_EPCLK12CHNCNTRH  => x"0b",
-            FUSE0x86_EPCLK13CHNCNTRH  => x"0b",
-            FUSE0x88_EPCLK14CHNCNTRH  => x"0b",
-            FUSE0x8A_EPCLK15CHNCNTRH  => x"0b",
-            FUSE0x8C_EPCLK16CHNCNTRH  => x"0b",
-            FUSE0x8E_EPCLK17CHNCNTRH  => x"0b",
-            FUSE0x90_EPCLK18CHNCNTRH  => x"0b",
-            FUSE0x92_EPCLK19CHNCNTRH  => x"0b",
-            FUSE0x94_EPCLK20CHNCNTRH  => x"0b",
-            FUSE0x96_EPCLK21CHNCNTRH  => x"0b",
-            FUSE0x98_EPCLK22CHNCNTRH  => x"0b",
-            FUSE0x9A_EPCLK23CHNCNTRH  => x"0b",
-            FUSE0x9C_EPCLK24CHNCNTRH  => x"0b",
-            FUSE0x9E_EPCLK25CHNCNTRH  => x"0b",
-            FUSE0xA0_EPCLK26CHNCNTRH  => x"0b",
-            FUSE0xA2_EPCLK27CHNCNTRH  => x"0b",
-            FUSE0xA4_EPCLK28CHNCNTRH  => x"09", --40MHz clock
-            FUSE0xC4_EPRX0CONTROL     => x"fe",
-            FUSE0xC5_EPRX1CONTROL     => x"fe",
-            FUSE0xC6_EPRX2CONTROL     => x"fe",
-            FUSE0xC7_EPRX3CONTROL     => x"fe",
-            FUSE0xC8_EPRX4CONTROL     => x"fe",
-            FUSE0xC9_EPRX5CONTROL     => x"fe",
-            FUSE0xCA_EPRX6CONTROL     => x"fe",
-            FUSE0xCB_EPRXECCONTROL    => x"02",
-            FUSE0xA7_EPTXDATARATE     => x"ff", -- x55 => 80Mbps on each e-groups
-            FUSE0xA9_EPTX10ENABLE     => x"ff",
-            FUSE0xAA_EPTX32ENABLE     => x"ff",
-
-            FUSE0xA8_EPTXCONTROL      => x"10",
-            FUSE0xAB_EPTXECCHNCNTR    => x"01",
-
-            FUSE0xAC_EPTX00CHNCNTR    => x"01", -- x"04" to increase the amplitude
-            FUSE0xAD_EPTX01CHNCNTR    => x"01",
-            FUSE0xAE_EPTX02CHNCNTR    => x"01",
-            FUSE0xAF_EPTX03CHNCNTR    => x"01",
-            FUSE0xB0_EPTX10CHNCNTR    => x"01",
-            FUSE0xB1_EPTX11CHNCNTR    => x"01",
-            FUSE0xB2_EPTX12CHNCNTR    => x"01",
-            FUSE0xB3_EPTX13CHNCNTR    => x"01",
-            FUSE0xB4_EPTX20CHNCNTR    => x"01",
-            FUSE0xB5_EPTX21CHNCNTR    => x"01",
-            FUSE0xB6_EPTX22CHNCNTR    => x"01",
-            FUSE0xB7_EPTX23CHNCNTR    => x"01",
-            FUSE0xB8_EPTX30CHNCNTR    => x"01",
-            FUSE0xB9_EPTX31CHNCNTR    => x"01",
-            FUSE0xBA_EPTX32CHNCNTR    => x"01",
-            FUSE0xBB_EPTX33CHNCNTR    => x"01",
-
-            FUSE0xE8_EPRXECCHNCNTR    => x"01",
-
-            FUSE0x39_LDCONFIGH        => x"01",
-            FUSE0xED_POWERUP0         => x"00",
-            FUSE0xEF_POWERUP2         => x"07"
-        )
+    LpGBT_Model_inst: lpGBT_model
         PORT MAP(
             -- CORE and IO power supply
             GND                  => '0',
@@ -1226,10 +896,10 @@ refclk_n <= not refclk_i;
             ADR3                 => '0',
 
             -- lock mode
-            LOCKMODE             => '0',
+            LOCKMODE             => '1', -- 0 for PLL mode, 1 for CDR
 
             -- reset (active low)
-            RSTB                 => rst_lpgbtrstn_i, --'1', --rst_lpgbtrstn_i,
+            RSTB                 => '1', 
 
             -- reset signal
             RSTOUTB              => open,
@@ -1247,21 +917,21 @@ refclk_n <= not refclk_i;
             PORDIS               => '0',
 
             -- reference clock
-            REFCLKP              => refclk_i,--'0',
-            REFCLKN              => refclk_n,--'0',
+            REFCLKP              => '0', -- refclk_i,--
+            REFCLKN              => '0', -- refclk_n,--
 
             -- Test clock (used only for debugging)
-            TSTCLKINP            => '1',
-            TSTCLKINN            => '0',
+            --TSTCLKINP            => '1',
+            --TSTCLKINN            => '0',
 
             -- Bypass VCO and use test clock (TSTCLKIN) instead
-            VCOBYPASS            => '0',
+            --VCOBYPASS            => '0',
 
             -- State override for the power up state machine
-            STATEOVRD            => '0',
+            --STATEOVRD            => '0',
 
             -- Selects configuration interface (0=SerialControll1=Slave I2C)
-            SC_I2C               => '0',    -- JM: Enable IC interface
+            --SC_I2C               => '0',    -- JM: Enable IC interface
 
             -- Test outputs (0-3 CMOS 4-5 differential)
             TSTOUT0              => open,
