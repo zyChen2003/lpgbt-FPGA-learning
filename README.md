@@ -35,8 +35,6 @@ to help the user in designing its own system in the most efficient way. **Exampl
 
 <div style="border: 1px solid #faebcc; background:#fcf8e3; color:#8a6d3b; padding: .75rem 1.25rem; border-radius: .25rem;"><b>Warning:</b> This simulation uses an ideal SerDes to emulate an FPGA MultiGigaBit transceiver which receives a reference clock equal to the upstream line-rate. In real-life applications, the MGT reference clock is 320MHz. In addition, the ideal SerDes does not implement a CDR circuitry.**</div>
 
-<div style="border: 1px solid #faebcc; background:#fcf8e3; color:#8a6d3b; padding: .75rem 1.25rem; border-radius: .25rem;"><b>Warning:</b> This simulation uses the lpGBT in PLL mode so a reference clock is provided. In real-life applications, the lpGBT recovers the clock from the serial stream.**</div>
-
 ## How-to
 
 Before running the tcl scripts, the lpgbt_model and lpgbt-fpga submodules have to be updated by executing the following procedure:
