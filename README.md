@@ -71,7 +71,7 @@ First step consists in loading the firmware, compiling the sources and starting 
 6. Reset downlink FPGA: downlink_reset
 7. Reset lpGBT: lpgbt_reset
 8. Reset uplink FPGA: uplink_reset
-9. Run simulation: run 150 us
+9. Run simulation: run 1500 us
 ```
 
 The expected waveforms are shown in the picture below:
