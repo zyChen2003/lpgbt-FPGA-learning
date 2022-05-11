@@ -222,6 +222,14 @@ architecture behavioral of lpgbtfpga_sim is
 
 begin                 --========####   Architecture Body   ####========-- 
     
+    gen_datarate_5G: if DATARATE=DATARATE_5G12 generate
+      uplinkSelectDataRate_s <= '0';
+    end generate gen_datarate_5G;
+	
+    gen_datarate_10G: if DATARATE=DATARATE_10G24 generate
+      uplinkSelectDataRate_s <= '1';
+    end generate gen_datarate_10G;
+	
     -- Clocks
     
     -- MGT(GTX) reference clock:
