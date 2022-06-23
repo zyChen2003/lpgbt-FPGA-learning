@@ -1,4 +1,4 @@
-# LpGBT-FPGA IP Simulation environment (core version 2.1.0)
+# LpGBT-FPGA IP Simulation environment (core version 2.2.0)
 
 The LpGBT ASIC (Low Power GigaBit Transceiver) is a new 65nm-CMOS radiation tolerant serializer/deserializer
 device that can be used on the front-end electronics of the HL-LHC detectors. This component is foreseen to
