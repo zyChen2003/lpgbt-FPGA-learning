@@ -22,7 +22,7 @@ to help the user in designing its own system in the most efficient way. **Exampl
 
 - [Gitlab repo - LpGBT-FPGA IP](https://gitlab.cern.ch/gbt-fpga/lpgbt-fpga)
 - [Documentation](http://lpgbt-fpga.web.cern.ch)
-- [LpGBT Sharepoint] (https://espace.cern.ch/GBT-Project/LpGBT/default.aspx)
+- [LpGBT project] (https://gbtproject.web.cern.ch/gbtproject/#lpgbt-ecosystem)
 
 ## Repository architecture
 
